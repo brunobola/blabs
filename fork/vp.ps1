@@ -4,16 +4,18 @@ $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
 $package = Get-Content -Raw (Join-Path $root 'package.json') | ConvertFrom-Json
-$node = $package.engines.node
 
 # Estes valores mudam com as sincronizações e vão parar a caminhos e à linha de comandos.
-if ($node -notmatch '\A[0-9]+\.[0-9]+\.[0-9]+\z') {
-    Write-Error "Versão de Node inesperada no package.json: $node"
+# [regex]::Match porque, com uma lista, o -match filtra em vez de validar.
+$node = [string]$package.engines.node
+if (-not [regex]::IsMatch($node, '\A[0-9]+\.[0-9]+\.[0-9]+\z')) {
+    throw "Versão de Node inesperada no package.json: $node"
 }
-if ($package.packageManager -notmatch '\A(pnpm@[0-9]+\.[0-9]+\.[0-9]+)(\+[A-Za-z0-9.]+)?\z') {
-    Write-Error "packageManager inesperado no package.json: $($package.packageManager)"
+$pnpm = [regex]::Match([string]$package.packageManager, '\A(pnpm@[0-9]+\.[0-9]+\.[0-9]+)(\+[A-Za-z0-9.]+)?\z')
+if (-not $pnpm.Success) {
+    throw "packageManager inesperado no package.json: $($package.packageManager)"
 }
-$packageManager = $Matches[1]
+$packageManager = $pnpm.Groups[1].Value
 
 $nvm = if ($env:NVM_HOME) { $env:NVM_HOME } else { [Environment]::GetEnvironmentVariable('NVM_HOME', 'User') }
 $nodeDir = if ($nvm) { Join-Path $nvm "v$node" }
