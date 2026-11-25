@@ -16,6 +16,7 @@ const requestConfirmDialogMock =
 vi.mock("./contextMenuFallback", () => ({
   showContextMenuFallback: showContextMenuFallbackMock,
   dismissContextMenu: dismissContextMenuMock,
+  rasterizeMenuIcon: () => null,
 }));
 
 vi.mock("./confirmDialog", () => ({
