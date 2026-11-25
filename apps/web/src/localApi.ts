@@ -8,7 +8,11 @@ import { msg } from "gt-react";
 
 import { isWebUrl } from "./browser/webUrl";
 import { requestConfirmDialog } from "./confirmDialog";
-import { dismissContextMenu, showContextMenuFallback } from "./contextMenuFallback";
+import {
+  dismissContextMenu,
+  rasterizeMenuIcon,
+  showContextMenuFallback,
+} from "./contextMenuFallback";
 import { readBrowserClientSettings, writeBrowserClientSettings } from "./clientPersistenceStorage";
 import { m } from "./i18n/messages";
 
@@ -17,6 +21,25 @@ let themedContextMenus = false;
 
 export function setThemedContextMenus(enabled: boolean): void {
   themedContextMenus = enabled;
+}
+
+// Native menus follow the app's light or dark mode, so the icon color follows it too.
+function withNativeMenuIcons<T extends string>(
+  items: readonly ContextMenuItem<T>[],
+  color: string,
+): ContextMenuItem<T>[] {
+  return items.map((item) => {
+    const children = item.children ? withNativeMenuIcons(item.children, color) : undefined;
+    // Windows draws an item's icon in the check column, so checkable items keep only the check.
+    const iconImage =
+      item.iconImage ??
+      (item.icon && typeof item.checked !== "boolean" ? rasterizeMenuIcon(item.icon, color) : null);
+    return {
+      ...item,
+      ...(children ? { children } : {}),
+      ...(iconImage ? { iconImage } : {}),
+    };
+  });
 }
 
 export function createLocalApi(): LocalApi {
@@ -60,7 +83,15 @@ export function createLocalApi(): LocalApi {
         source?: ContextMenuSource,
       ): Promise<T | null> => {
         if (window.desktopBridge && !themedContextMenus) {
-          return window.desktopBridge.showContextMenu(items, position, source) as Promise<T | null>;
+          const withIcons = withNativeMenuIcons(
+            items,
+            document.documentElement.classList.contains("dark") ? "#c8c8c8" : "#555555",
+          );
+          return window.desktopBridge.showContextMenu(
+            withIcons,
+            position,
+            source,
+          ) as Promise<T | null>;
         }
         return showContextMenuFallback(items, position, source);
       },
