@@ -24,6 +24,8 @@ export function setThemedContextMenus(enabled: boolean): void {
 }
 
 // Native menus follow the app's light or dark mode, so the icon color follows it too.
+// macOS menus need template images to recolor on highlight, so they keep their own icons.
+const drawsNativeMenuIcons = () => !/^Mac/.test(navigator.platform);
 const nativeMenuIconColor = () =>
   document.documentElement.classList.contains("dark") ? "#c8c8c8" : "#555555";
 
@@ -87,7 +89,7 @@ export function createLocalApi(): LocalApi {
         source?: ContextMenuSource,
       ): Promise<T | null> => {
         if (window.desktopBridge && !themedContextMenus) {
-          const withIcons = withNativeMenuIcons(items);
+          const withIcons = drawsNativeMenuIcons() ? withNativeMenuIcons(items) : items;
           return window.desktopBridge.showContextMenu(
             withIcons,
             position,
