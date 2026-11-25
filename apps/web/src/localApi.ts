@@ -24,16 +24,20 @@ export function setThemedContextMenus(enabled: boolean): void {
 }
 
 // Native menus follow the app's light or dark mode, so the icon color follows it too.
+const nativeMenuIconColor = () =>
+  document.documentElement.classList.contains("dark") ? "#c8c8c8" : "#555555";
+
 function withNativeMenuIcons<T extends string>(
   items: readonly ContextMenuItem<T>[],
-  color: string,
 ): ContextMenuItem<T>[] {
   return items.map((item) => {
-    const children = item.children ? withNativeMenuIcons(item.children, color) : undefined;
+    const children = item.children ? withNativeMenuIcons(item.children) : undefined;
     // Windows draws an item's icon in the check column, so checkable items keep only the check.
     const iconImage =
       item.iconImage ??
-      (item.icon && typeof item.checked !== "boolean" ? rasterizeMenuIcon(item.icon, color) : null);
+      (item.icon && typeof item.checked !== "boolean"
+        ? rasterizeMenuIcon(item.icon, nativeMenuIconColor())
+        : null);
     return {
       ...item,
       ...(children ? { children } : {}),
@@ -83,10 +87,7 @@ export function createLocalApi(): LocalApi {
         source?: ContextMenuSource,
       ): Promise<T | null> => {
         if (window.desktopBridge && !themedContextMenus) {
-          const withIcons = withNativeMenuIcons(
-            items,
-            document.documentElement.classList.contains("dark") ? "#c8c8c8" : "#555555",
-          );
+          const withIcons = withNativeMenuIcons(items);
           return window.desktopBridge.showContextMenu(
             withIcons,
             position,
