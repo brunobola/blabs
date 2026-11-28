@@ -13172,5 +13172,8 @@
   "236911500e5aff7c": "Agenci ciągle czekają, aż system zwolni pamięć.",
   "81aafe06d7fede9a": "Miejsce, w którym T3 Code trzyma dane i worktree",
   "9429f8ff8866edac": "CPU",
-  "79a21371b8db96da": "Praca czeka na wolny procesor lub na dysk, więc agenci działają wolno."
+  "79a21371b8db96da": "Praca czeka na wolny procesor lub na dysk, więc agenci działają wolno.",
+  "116b1c9bab0c8dce": "Rysuj menu prawego przycisku w aplikacji, aby motywy mogły je stylować. Wyłączone używa menu systemowych.",
+  "d02756ef6d2a0561": "Menu z motywem",
+  "a1facca986a54537": "prawy przycisk menu kontekstowe natywne systemowe ikony motyw styl right click context menu"
 }
