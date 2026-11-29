@@ -35,6 +35,17 @@ git push origin main
 Usar merge, nunca rebase nem force push em `main`. Em conflito, manter a personalização e explicar o que
 mudou no original.
 
+As traduções (`apps/*/src/i18n/translations/*.json`) juntam-se sozinhas com `fork/i18n-merge.mjs`, um
+merge driver local. O `fork/release.ps1 -Sync` configura-o; à mão, uma vez por clone:
+
+```sh
+git config merge.blabs-i18n.driver "node fork/i18n-merge.mjs %O %A %B"
+echo "apps/*/src/i18n/translations/*.json merge=blabs-i18n" >> .git/info/attributes
+```
+
+Sem esta configuração, o `git merge-tree` e o `git merge` mostram esses ficheiros como conflito. Depois
+do merge, `pwsh -NoProfile -File fork/vp.ps1 run i18n:check` confirma o resultado.
+
 ## Personalização
 
 - Trabalhar em `custom/<tema>` a partir de `main`.

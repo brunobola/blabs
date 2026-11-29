@@ -118,12 +118,22 @@ if ($Sync) {
         Write-Host 'O main já tem tudo o que está no original.'
     } else {
         Write-Host "$incoming commits novos no original."
+        # As traduções são conjuntos de chaves: o fork/i18n-merge.mjs junta-as sem conflitos.
+        # A configuração é local (não vai no repositório), por isso garante-se aqui em cada clone.
+        git config merge.blabs-i18n.driver 'node fork/i18n-merge.mjs %O %A %B'
+        $attributes = git rev-parse --git-path info/attributes
+        $rule = 'apps/*/src/i18n/translations/*.json merge=blabs-i18n'
+        if (-not ((Test-Path $attributes) -and ((Get-Content $attributes) -contains $rule))) {
+            New-Item -ItemType Directory -Force (Split-Path $attributes) | Out-Null
+            Add-Content -Path $attributes -Value $rule
+        }
         git merge --no-edit upstream/main
         if ($LASTEXITCODE -ne 0) {
             git merge --abort
             throw 'O merge tem conflitos. Nada mudou. Resolve-os à mão (ver .claude/rules/fork.md) e corre de novo.'
         }
         Invoke-Checked 'Instalar dependências' { pwsh -NoProfile -File $vp i }
+        Invoke-Checked 'i18n:check' { pwsh -NoProfile -File $vp run i18n:check }
     }
 }
 
