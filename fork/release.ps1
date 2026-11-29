@@ -8,9 +8,10 @@
 #
 # Opções: -SkipChecks (não corre check:changed), -NoInstall (só compila).
 #
-# Atualizações automáticas: com "updateRepository" (owner/repo) em fork/blabs.config.json, a
-# compilação lê as atualizações das releases desse repositório público, e -Publish cria lá a
-# release (instalador, .blockmap e latest.yml). Vazio: sem feed, como até aqui.
+# Releases: -Publish cria a release no "updateRepository" (owner/repo) de fork/blabs.config.json.
+# Só com "allowUnsignedUpdates": true a compilação lê as atualizações dessas releases e a release
+# leva também o .blockmap e o latest.yml; sem isso, leva só o instalador. A primeira release usa
+# fork/first-release-notes.md como notas, se existir.
 [CmdletBinding()]
 param(
     [switch]$Sync,
@@ -52,6 +53,11 @@ function New-ReleaseNotes([string]$previousTag) {
     } else {
         $range = 'HEAD'
         $base = (git merge-base HEAD upstream/main).Trim().Substring(0, 10)
+        # Na estreia, a lista de commits do fork é longa e interna: vale o texto escrito à mão.
+        $firstNotes = Join-Path $PSScriptRoot 'first-release-notes.md'
+        if (Test-Path $firstNotes) {
+            return ((Get-Content -Raw $firstNotes).TrimEnd() -replace '\{base\}', $base) + "`n"
+        }
         $lines.Add("First Blabs release, based on T3 Code $base.")
     }
     $lines.Add('')

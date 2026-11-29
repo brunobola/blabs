@@ -92,7 +92,14 @@ $content = Get-Content -Raw $blabsTs
 $updated = $content -replace '(?m)^export const BLABS_REPOSITORY = "[^"]*";', "export const BLABS_REPOSITORY = `"$Repository`";"
 if ($updated -eq $content -and $content -notmatch [regex]::Escape("`"$Repository`"")) { throw 'Não encontrei BLABS_REPOSITORY em apps/web/src/fork/blabs.ts.' }
 Set-Content -Path $blabsTs -Value $updated -NoNewline
-git add fork/blabs.config.json .github/README.md .github/README.pt.md apps/web/src/fork/blabs.ts
+# As regras do repositório descrevem o origin: passa a ser o público.
+$rules = Join-Path $Destination '.claude\rules\fork.md'
+$private = 'brunobola/t3codelabs'
+$text = Get-Content -Raw $rules
+$text = $text.Replace("o fork pessoal e privado (``$private``)", "o fork público do Blabs (``$Repository``), que continua o privado ``$private``")
+if ($text -notmatch [regex]::Escape("fork público do Blabs (``$Repository``)")) { throw 'Não consegui atualizar o origin em .claude/rules/fork.md.' }
+Set-Content -Path $rules -Value $text -NoNewline
+git add fork/blabs.config.json .github/README.md .github/README.pt.md apps/web/src/fork/blabs.ts .claude/rules/fork.md
 Invoke-Checked 'git commit' { git commit --quiet -m "chore(fork): publish Blabs from $Repository" }
 
 Invoke-Checked 'git remote add origin' { git remote add origin "https://github.com/$Repository.git" }

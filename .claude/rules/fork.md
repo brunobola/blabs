@@ -1,15 +1,15 @@
 # Fork pessoal do T3 Code
 
 Este repositório é o fork pessoal e privado (`brunobola/t3codelabs`). O código base é o do T3 Code.
-Não confundir com o repositório do tema BolaLabs (`t3-code-labs`), que é outro projeto.
+Não confundir com o repositório do tema BolaLabs (`brunobola-portfolio/bolalabs-theme`), que é outro projeto.
 
 ## Remotes
 
-| Remote     | Repositório                      | Uso                                                      |
-| ---------- | -------------------------------- | -------------------------------------------------------- |
-| `origin`   | `brunobola/t3codelabs` (privado) | Personalização. `main` = original + alterações próprias. |
-| `upstream` | `pingdotgg/t3code`               | Original. Só leitura: o push está desligado.             |
-| `fork`     | `brunobola/t3code` (público)     | Só para ramos de PR ao original.                         |
+| Remote     | Repositório                  | Uso                                                      |
+| ---------- | ---------------------------- | -------------------------------------------------------- |
+| `origin`   | este repositório (ver acima) | Personalização. `main` = original + alterações próprias. |
+| `upstream` | `pingdotgg/t3code`           | Original. Só leitura: o push está desligado.             |
+| `fork`     | `brunobola/t3code` (público) | Só para ramos de PR ao original.                         |
 
 ## Atualizar a partir do original
 
