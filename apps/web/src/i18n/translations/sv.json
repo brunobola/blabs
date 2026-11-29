@@ -13379,5 +13379,7 @@
   "f34f03bd528f8d85": "{window}: {percent} % kvar",
   "df130193fd8be551": "{percent} % kvar",
   "2a14c5beff5af688": "Ett smalt fält längst ned med anslutningar, agenter som arbetar eller behöver dig, användning kvar och datorbelastning. Högerklicka för att välja vad det visar.",
-  "099397e11cea823c": "nederkant sidfot användning gränser agenter arbetar anslutning dator belastning statusfält"
+  "099397e11cea823c": "nederkant sidfot användning gränser agenter arbetar anslutning dator belastning statusfält",
+  "6d93ca3d364f6cea": "Anslut Blabs till T3 Code",
+  "14362b24b803f1c3": "Blabs visar samma projekt och trådar som T3 Code-appen på den här datorn, live."
 }

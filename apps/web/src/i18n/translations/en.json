@@ -13380,5 +13380,7 @@
   "f34f03bd528f8d85": "{window}: {percent}% left",
   "df130193fd8be551": "{percent}% left",
   "2a14c5beff5af688": "A thin bar at the bottom with connections, agents that are working or need you, usage left and machine load. Right-click it to choose what it shows.",
-  "099397e11cea823c": "bottom footer usage limits agents working connection machine load"
+  "099397e11cea823c": "bottom footer usage limits agents working connection machine load",
+  "6d93ca3d364f6cea": "Connect Blabs to T3 Code",
+  "14362b24b803f1c3": "Blabs shows the same projects and threads as the T3 Code app on this PC, live."
 }

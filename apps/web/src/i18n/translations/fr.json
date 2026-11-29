@@ -13372,5 +13372,7 @@
   "f34f03bd528f8d85": "{window} : {percent} % restant",
   "df130193fd8be551": "{percent} % restant",
   "2a14c5beff5af688": "Une fine barre en bas avec les connexions, les agents qui travaillent ou ont besoin de vous, l’utilisation restante et la charge de la machine. Faites un clic droit pour choisir ce qu’elle affiche.",
-  "099397e11cea823c": "bas pied utilisation limites agents travail connexion machine charge barre d’état"
+  "099397e11cea823c": "bas pied utilisation limites agents travail connexion machine charge barre d’état",
+  "6d93ca3d364f6cea": "Connecter Blabs à T3 Code",
+  "14362b24b803f1c3": "Blabs affiche en direct les mêmes projets et fils que l’app T3 Code sur ce PC."
 }

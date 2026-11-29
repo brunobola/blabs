@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { DESKTOP_DOWNLOAD_URL } from "~/branding";
 import { m } from "~/i18n/messages";
 import { Button } from "../components/ui/button";
+import { EmptyDescription, EmptyHeader, EmptyTitle } from "../components/ui/empty";
 import { Spinner } from "../components/ui/spinner";
 import { connectPairing } from "../connection/onboarding";
 import { useEnvironments } from "../state/environments";
@@ -192,5 +193,20 @@ export function OfficialAppSetup({ bridge }: { readonly bridge: DesktopOfficialA
         </p>
       )}
     </div>
+  );
+}
+
+/** Blabs never runs its own server, so the screen asks to connect instead of saying "off". */
+export function BlabsEmptyHeader() {
+  if (!isBlabsDesktop) return null;
+  return (
+    <EmptyHeader>
+      <EmptyTitle>
+        <T>Connect Blabs to T3 Code</T>
+      </EmptyTitle>
+      <EmptyDescription>
+        <T>Blabs shows the same projects and threads as the T3 Code app on this PC, live.</T>
+      </EmptyDescription>
+    </EmptyHeader>
   );
 }

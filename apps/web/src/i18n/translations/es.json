@@ -13367,5 +13367,7 @@
   "f34f03bd528f8d85": "{window}: queda {percent} %",
   "df130193fd8be551": "Queda {percent} %",
   "2a14c5beff5af688": "Una barra fina abajo con las conexiones, los agentes que trabajan o te necesitan, el uso restante y la carga de la máquina. Haz clic derecho para elegir qué muestra.",
-  "099397e11cea823c": "abajo pie uso límites agentes trabajando conexión máquina carga barra de estado"
+  "099397e11cea823c": "abajo pie uso límites agentes trabajando conexión máquina carga barra de estado",
+  "6d93ca3d364f6cea": "Conecta Blabs con T3 Code",
+  "14362b24b803f1c3": "Blabs muestra en directo los mismos proyectos e hilos que la app de T3 Code en este PC."
 }

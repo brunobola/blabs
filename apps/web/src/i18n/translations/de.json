@@ -13372,5 +13372,7 @@
   "f34f03bd528f8d85": "{window}: {percent} % übrig",
   "df130193fd8be551": "{percent} % übrig",
   "2a14c5beff5af688": "Eine schmale Leiste unten mit Verbindungen, Agenten, die arbeiten oder Sie brauchen, verbleibender Nutzung und Rechnerauslastung. Rechtsklick, um auszuwählen, was sie zeigt.",
-  "099397e11cea823c": "unten fußzeile nutzung limits agenten arbeiten verbindung rechner auslastung statusleiste"
+  "099397e11cea823c": "unten fußzeile nutzung limits agenten arbeiten verbindung rechner auslastung statusleiste",
+  "6d93ca3d364f6cea": "Blabs mit T3 Code verbinden",
+  "14362b24b803f1c3": "Blabs zeigt live dieselben Projekte und Threads wie die T3-Code-App auf diesem PC."
 }

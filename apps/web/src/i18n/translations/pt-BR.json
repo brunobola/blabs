@@ -13372,5 +13372,7 @@
   "f34f03bd528f8d85": "{window}: {percent}% restante",
   "df130193fd8be551": "{percent}% restante",
   "2a14c5beff5af688": "Uma barra fina embaixo com as conexões, os agentes trabalhando ou que precisam de você, o uso restante e a carga da máquina. Clique com o botão direito para escolher o que ela mostra.",
-  "099397e11cea823c": "embaixo rodapé uso limites agentes trabalhando conexão máquina carga barra de status"
+  "099397e11cea823c": "embaixo rodapé uso limites agentes trabalhando conexão máquina carga barra de status",
+  "6d93ca3d364f6cea": "Conectar o Blabs ao T3 Code",
+  "14362b24b803f1c3": "O Blabs mostra ao vivo os mesmos projetos e threads do app T3 Code neste PC."
 }

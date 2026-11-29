@@ -18,7 +18,12 @@ import { Button } from "./ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "./ui/empty";
 import { SidebarInset } from "./ui/sidebar";
 import { WorkspacePageHeader } from "./WorkspacePageHeader";
-import { BlabsOfficialAppSetup, blabsSecondaryButtonVariant } from "../fork/BlabsOfficialAppSetup";
+import {
+  BlabsEmptyHeader,
+  BlabsOfficialAppSetup,
+  blabsSecondaryButtonVariant,
+} from "../fork/BlabsOfficialAppSetup";
+import { isBlabsDesktop } from "../fork/blabs";
 
 /** Home screen for the hosted app before any computer is added. */
 export function HostedEmptyState() {
@@ -37,7 +42,8 @@ export function HostedEmptyState() {
         </WorkspacePageHeader>
 
         <Empty className="flex-1">
-          <EmptyHeader>
+          <BlabsEmptyHeader />
+          <EmptyHeader hidden={isBlabsDesktop}>
             <EmptyTitle>
               {localEnvironmentOff ? <T>This computer is off</T> : <T>No computer connected</T>}
             </EmptyTitle>
