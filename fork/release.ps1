@@ -203,10 +203,13 @@ $installer = Join-Path $outputDir "Blabs-$version-x64.exe"
 if (-not (Test-Path $installer)) { throw "Não encontrei o instalador $installer." }
 Write-Host "Instalador: $installer"
 
-# Guarda só os três instaladores mais recentes.
+# Guarda só os três instaladores mais recentes. A ordem vem da data na versão: o electron-builder
+# pode dar ao instalador uma data de ficheiro fixa, e o instalador acabado de compilar fica sempre.
+$current = "Blabs-$version-x64"
 Get-ChildItem $outputDir -Filter 'Blabs-*' |
-    Sort-Object LastWriteTime -Descending |
     Group-Object { $_.Name -replace '\.(exe|exe\.blockmap)$', '' } |
+    Sort-Object @{ Expression = { $_.Name -ne $current } },
+        @{ Expression = { $_.Name -replace '^.*-blabs\.(\d+)-.*$', '$1' }; Descending = $true } |
     Select-Object -Skip 3 |
     ForEach-Object { $_.Group | Remove-Item -Force }
 
