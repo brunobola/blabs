@@ -430,8 +430,10 @@ function StatusRows({
                   <span className="size-3.5 shrink-0" />
                 )}
                 <span className="min-w-0 text-muted-foreground">
-                  {/* t3sm's own text, in English. */}
-                  {item.text}
+                  {/* t3sm's own text, in English. It may already end with the command. */}
+                  {item.command && item.text.endsWith(item.command)
+                    ? item.text.slice(0, -item.command.length).trimEnd()
+                    : item.text}
                   {item.command ? (
                     <code className="ms-1 font-mono text-foreground">{item.command}</code>
                   ) : null}

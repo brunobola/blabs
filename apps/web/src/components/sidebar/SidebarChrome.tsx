@@ -177,6 +177,8 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
   return (
     <Link
       aria-label={gt("{appName} home", { appName: APP_BASE_NAME })}
+      // Fork-only: a stable hook for themes, whose aria-label match fails on a translated name.
+      data-sidebar-brand={isBlabsDesktop ? "" : undefined}
       className={cn(
         "relative z-10 ml-[var(--workspace-titlebar-content-left)] hidden h-7 w-fit min-w-0 shrink-0 items-center overflow-hidden rounded-md outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset md:flex",
         onBackdrop ? "text-white" : "text-foreground",
