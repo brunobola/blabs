@@ -34,7 +34,7 @@ if (-not (Get-Command git-filter-repo -ErrorAction SilentlyContinue)) {
 if (Test-Path $Destination) { throw "$Destination já existe. Apaga-o ou escolhe outro -Destination." }
 
 Write-Step "A clonar para $Destination"
-Invoke-Checked 'git clone' { git clone --quiet --no-local --single-branch --branch main $source $Destination }
+Invoke-Checked 'git clone' { git -c core.longpaths=true clone --config core.longpaths=true --quiet --no-local --single-branch --branch main $source $Destination }
 Set-Location $Destination
 git remote remove origin
 
