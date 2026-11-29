@@ -1,11 +1,6 @@
 {
   "version": 1,
-  "id": "bolalabs-palette",
   "name": "BolaLabs Palette",
-  "collection": {
-    "id": "bolalabs",
-    "label": "BolaLabs"
-  },
   "appearance": "dark",
   "canvas": "#0B1220",
   "accent": "#7FC528",
