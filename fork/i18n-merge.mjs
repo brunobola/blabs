@@ -26,7 +26,7 @@ try {
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const has = (object, key) => Object.hasOwn(object, key);
-const merged = {};
+const merged = Object.create(null);
 
 for (const [key, value] of Object.entries(theirs)) {
   // The fork removed a string the original left alone (the fork reworded it).
