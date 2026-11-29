@@ -7,6 +7,12 @@ import * as Path from "effect/Path";
 
 import { createBuildConfig } from "./build-desktop-artifact.ts";
 import { BLABS_BUILD_FLAVOR } from "./lib/desktop-flavor.ts";
+import {
+  applyFlavorWebBrandAssets,
+  BLABS_ICON_ASSETS,
+  BLABS_WEB_ICONS,
+  resolveFlavorIconAssets,
+} from "./lib/fork-brand-assets.ts";
 
 const windowsConfig = (env: Record<string, string>) =>
   createBuildConfig("win", "nsis", "0.1.13", false, false, undefined, undefined).pipe(
@@ -50,6 +56,49 @@ it.layer(NodeServices.layer)("build-desktop-artifact flavor", (it) => {
       assert.include(runtime, `baseName: "${BLABS_BUILD_FLAVOR.productName}"`);
       assert.include(runtime, `appUserModelId: "${BLABS_BUILD_FLAVOR.appId}"`);
       assert.include(runtime, `id: "${BLABS_BUILD_FLAVOR.id}"`);
+
+      const web = yield* fs.readFileString(
+        path.join(import.meta.dirname, "../apps/web/src/fork/blabs.ts"),
+      );
+      assert.include(web, `BLABS_APP_NAME = "${BLABS_BUILD_FLAVOR.productName}"`);
     }),
+  );
+
+  it.effect("replaces the official icons and PWA name only in a Blabs build", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const repoRoot = path.join(import.meta.dirname, "..");
+      for (const source of [
+        ...Object.values(BLABS_ICON_ASSETS),
+        ...Object.values(BLABS_WEB_ICONS),
+      ]) {
+        assert.isTrue(yield* fs.exists(path.join(repoRoot, source)), source);
+      }
+      assert.isUndefined(resolveFlavorIconAssets(undefined));
+      assert.strictEqual(resolveFlavorIconAssets(BLABS_BUILD_FLAVOR), BLABS_ICON_ASSETS);
+
+      const client = yield* fs.makeTempDirectoryScoped({ prefix: "blabs-web-brand-" });
+      const officialManifest = yield* fs.readFileString(
+        path.join(repoRoot, "apps/web/public/manifest.webmanifest"),
+      );
+      yield* fs.writeFileString(path.join(client, "manifest.webmanifest"), officialManifest);
+
+      yield* applyFlavorWebBrandAssets(undefined, client);
+      assert.deepStrictEqual(yield* fs.readDirectory(client), ["manifest.webmanifest"]);
+
+      yield* applyFlavorWebBrandAssets(BLABS_BUILD_FLAVOR, client);
+      const manifest = JSON.parse(
+        yield* fs.readFileString(path.join(client, "manifest.webmanifest")),
+      );
+      assert.strictEqual(manifest.name, "Blabs");
+      assert.strictEqual(manifest.short_name, "Blabs");
+      assert.deepStrictEqual(manifest.icons, JSON.parse(officialManifest).icons);
+      for (const [fileName, source] of Object.entries(BLABS_WEB_ICONS)) {
+        const copied = yield* fs.readFile(path.join(client, fileName));
+        const expected = yield* fs.readFile(path.join(repoRoot, source));
+        assert.isTrue(Buffer.from(copied).equals(Buffer.from(expected)), fileName);
+      }
+    }).pipe(Effect.scoped),
   );
 });

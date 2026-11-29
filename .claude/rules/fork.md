@@ -71,6 +71,12 @@ logótipo nem os ícones do T3 Code. Instala-se ao lado da app oficial sem colid
   `package.json` da app. O nome e a identidade estão em `apps/desktop/src/app/DesktopFlavor.ts` e
   `scripts/lib/desktop-flavor.ts` (um teste garante que coincidem). Sem a variável, tudo se comporta
   como no original.
+- **Ícone e marca:** o ícone nasce de `assets/fork/blabs-icon.svg`. Depois de o mudar, correr
+  `node fork/brand/generate-icons.mjs` (com o Node do projeto) e fazer commit dos ficheiros gerados.
+  A compilação com a variante usa-os em vez dos oficiais (`scripts/lib/fork-brand-assets.ts`). Na
+  interface, o código próprio está em `apps/web/src/fork/`: `isBlabsDesktop` troca a marca T3 pela
+  do Blabs, mostra o aviso de fork não oficial em Settings → About e na página Welcome, e esconde o
+  pedido de estrela no GitHub.
 
 Primeira vez, depois de instalar:
 
