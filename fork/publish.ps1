@@ -69,6 +69,11 @@ try {
         & $filterRepo --force --quiet --refs upstream/main..main --mailmap $mailmap --replace-text $replacements
     }
 } finally { Remove-Item $mailmap, $replacements -Force }
+# O clone não herda a configuração local: os commits daqui em diante também usam o noreply.
+if ($noreply -match '^(.+) <(.+)>$') {
+    git config user.name $Matches[1]
+    git config user.email $Matches[2]
+}
 git merge-base --is-ancestor $upstreamBase main
 if ($LASTEXITCODE -ne 0) { throw 'A limpeza mudou commits do original. Parei: apaga esta pasta e avisa.' }
 
