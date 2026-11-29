@@ -23,6 +23,16 @@ if (-not $nodeDir -or -not (Test-Path (Join-Path $nodeDir 'node.exe'))) {
     Write-Error "Falta o Node $node. Correr: nvm install $node (não muda a versão ativa)."
 }
 
+# A compilação da app desktop instala as dependências do pacote com o pnpm do PATH. Fica no
+# Node que este script usa, na versão do packageManager, sem tocar na versão ativa do nvm.
+$pnpmVersion = $packageManager.Substring('pnpm@'.Length)
+$pnpmCmd = Join-Path $nodeDir 'pnpm.cmd'
+$installedPnpm = if (Test-Path $pnpmCmd) { (& $pnpmCmd --version 2>$null | Select-Object -First 1) }
+if ($installedPnpm -ne $pnpmVersion) {
+    & (Join-Path $nodeDir 'npm.cmd') install -g --no-fund --no-audit $packageManager
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
 $bin = Join-Path $root 'node_modules\.bin'
 $env:PATH = "$nodeDir;$bin;$env:PATH"
 Set-Location $root

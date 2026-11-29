@@ -49,6 +49,30 @@ mudou no original.
 - `git push -u fork HEAD` e abrir o PR para `pingdotgg/t3code`, só quando o utilizador pedir.
 - Seguir o `CONTRIBUTING.md`: só erros, um problema por PR, máximo de 3 abertos.
 
+## Build privada (T3 Code Labs)
+
+A "T3 Code Labs" é a app desktop deste fork, instalada ao lado da app oficial sem colidir com ela.
+
+- **Um servidor, duas apps.** O servidor da app oficial continua dono de `~/.t3/userdata`. A Labs
+  arranca com o "Local environment" desligado e liga-se a esse servidor como ambiente remoto, por
+  isso as threads são as mesmas nas duas, em direto. O t3sm continua a usar `~/.t3`.
+- **Limitação:** a Labs só tem servidor enquanto a app oficial estiver aberta.
+- **Identidade própria:** pasta `%LOCALAPPDATA%\Programs\t3code-labs`, perfil `%APPDATA%\t3code-labs`,
+  T3 home `~/.t3-labs`, appId e AUMID `com.t3codelabs.desktop`. Não instala o comando `t3` e não
+  regista `t3code://` no Windows: os links continuam a abrir a app oficial. Mantém a origem interna
+  `t3code://app`, a única que o servidor oficial aceita além da de desenvolvimento.
+- **Sem atualizações automáticas por feed.** Atualizar é correr `fork/release.ps1` (`-Sync` junta
+  primeiro o original). Sem `-Sync` compila o `main` atual.
+- **Código:** a variante liga-se com `T3CODE_DESKTOP_FLAVOR=labs` na compilação, que fica gravado no
+  `package.json` da app. Está em `apps/desktop/src/app/DesktopFlavor.ts` e em poucas linhas de
+  `main.ts`, `DesktopEnvironment.ts`, `DesktopConfig.ts`, `DesktopUserData.ts` e
+  `scripts/build-desktop-artifact.ts`. Sem a variável, tudo se comporta como no original.
+
+Primeira vez, depois de instalar:
+
+1. Na app oficial: **Settings → Sharing & access → Authorized clients → Create link**.
+2. Na Labs: **Add environment** e colar o link ou o código.
+
 ## GitHub Actions
 
 Estão desligadas neste repositório. O original tem workflows agendados (um a cada 30 minutos) que
