@@ -62,7 +62,7 @@ $replacements = New-TemporaryFile
 try {
     Set-Content -Path $mailmap -Value ($personal | ForEach-Object { "$noreply <$_>" })
     # Caminhos desta máquina que ficaram em commits antigos de scripts do fork.
-    Set-Content -Path $replacements -Value 'regex:(?i)[A-Z]:\\Implementacoes\\==>..\'
+    Set-Content -Path $replacements -Value 'regex:(?i)[A-Z]:\\Implementacoes\\==>..\\'
     Invoke-Checked 'git filter-repo' {
         & $filterRepo --force --quiet --refs main --mailmap $mailmap --replace-text $replacements
     }
