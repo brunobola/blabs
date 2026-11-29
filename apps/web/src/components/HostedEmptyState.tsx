@@ -18,6 +18,7 @@ import { Button } from "./ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "./ui/empty";
 import { SidebarInset } from "./ui/sidebar";
 import { WorkspacePageHeader } from "./WorkspacePageHeader";
+import { BlabsOfficialAppSetup, blabsSecondaryButtonVariant } from "../fork/BlabsOfficialAppSetup";
 
 /** Home screen for the hosted app before any computer is added. */
 export function HostedEmptyState() {
@@ -51,8 +52,13 @@ export function HostedEmptyState() {
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
+            <BlabsOfficialAppSetup />
             {localEnvironmentOff ? (
-              <Button render={<Link to="/settings/connections" />} size="sm">
+              <Button
+                render={<Link to="/settings/connections" />}
+                size="sm"
+                variant={blabsSecondaryButtonVariant}
+              >
                 <T>Open Environments</T>
               </Button>
             ) : (

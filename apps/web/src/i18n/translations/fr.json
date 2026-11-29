@@ -13263,5 +13263,20 @@
   "3ec3be64c7aaf06a": "Import de l'historique",
   "7d60a3537355e58a": "Importer l'historique des agents",
   "0e397100bf652cf4": "importer anciennes sessions historique synchroniser ranger gestionnaire de sessions",
-  "87092bae56a27422": "L'import de l'historique n'est disponible que dans l'app de bureau {app}."
+  "87092bae56a27422": "L'import de l'historique n'est disponible que dans l'app de bureau {app}.",
+  "25f0f9ca3eb60879": "Impossible de se connecter à T3 Code.",
+  "52da848e115dc938": "La commande t3 fournie avec T3 Code est introuvable. Dans T3 Code, ouvrez Paramètres → Partage et accès et créez plutôt un lien d’appairage.",
+  "15ed22b2ada6f093": "T3 Code n’a pas pu créer de lien d’appairage. Réessayez, ou créez-en un dans T3 Code sous Paramètres → Partage et accès.",
+  "bad5f6e33ddec84c": "T3 Code ne s’est pas lancé à temps. Ouvrez-le vous-même, puis réessayez.",
+  "113fad00f7dfd172": "Recherche de T3 Code sur ce PC…",
+  "02dfb66970790ea1": "Se connecter à T3 Code sur ce PC",
+  "a6156265325c3e59": "Blabs utilise le serveur de l’app T3 Code. Révoquez l’accès à tout moment dans T3 Code sous Paramètres → Partage et accès.",
+  "b76d0fbe8c84322f": "Ouverture de T3 Code…",
+  "c404674ac931b4cd": "Connexion…",
+  "31dba7e0dc7b4150": "Ouvrir T3 Code",
+  "9396efa1b8228efc": "T3 Code est installé mais pas ouvert. Blabs s’y connecte dès son lancement.",
+  "bd82c7ee2defb591": "Blabs fonctionne avec l’app officielle T3 Code. Installez T3 Code sur ce PC, puis revenez.",
+  "62b62de843d49fb5": "Télécharger T3 Code",
+  "16d7309a334ae302": "T3 Code ne s’est pas lancé",
+  "9a5aa88c57ac8ea7": "Ouvrez T3 Code vous-même ; {app} se reconnecte dès qu’il tourne."
 }

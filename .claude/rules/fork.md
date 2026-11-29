@@ -81,10 +81,13 @@ logótipo nem os ícones do T3 Code. Instala-se ao lado da app oficial sem colid
   do Blabs, mostra o aviso de fork não oficial em Settings → About e na página Welcome, e esconde o
   pedido de estrela no GitHub.
 
-Primeira vez, depois de instalar:
+Primeira vez, depois de instalar: no ecrã inicial do Blabs, **Connect to T3 Code on this PC** (ou
+**Open T3 Code**, se a app oficial estiver fechada). O Blabs corre `t3 auth pairing create` da app
+oficial contra `~/.t3` (validade 5 min, etiqueta "Blabs on this PC") e usa o fluxo normal de
+emparelhamento. Código em `apps/desktop/src/fork/OfficialApp.ts` e `apps/web/src/fork/`.
 
-1. Na app oficial: **Settings → Sharing & access → Authorized clients → Create link**.
-2. No Blabs: **Add environment** e colar o link ou o código.
+À mão, se isso falhar: na app oficial, **Settings → Sharing & access → Authorized clients → Create
+link**; no Blabs, **Add environment** e colar o link ou o código.
 
 ## Publicar
 

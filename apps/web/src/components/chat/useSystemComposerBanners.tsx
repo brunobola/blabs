@@ -28,6 +28,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
 import { ServerUpdateAction, serverUpdateStageLabel } from "../ServerUpdateAction";
 import { useAutoBalanceUpdateBanner } from "./useAutoBalanceUpdateBanner";
+import { BlabsOpenOfficialAppAction } from "../../fork/BlabsOpenOfficialAppAction";
 import { ComposerServerUpdateIcon } from "./ComposerServerUpdateStatus";
 import {
   dismissServerUpdateFailure,
@@ -232,6 +233,7 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
                 {environmentReconnecting ? gt("Retry now") : gt("Reconnect")}
               </Button>
             ) : null}
+            <BlabsOpenOfficialAppAction environment={activeEnvironment} />
             {disconnectAction}
           </>
         ),
