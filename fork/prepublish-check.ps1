@@ -94,8 +94,9 @@ foreach ($line in git diff --no-color --no-ext-diff --unified=0 "$Upstream...$Re
         $addedLines.Add([pscustomobject]@{ File = $currentFile; Text = $line.Substring(1) })
     }
 }
-# Ficheiros binários não têm linhas para analisar: só passam os do próprio fork (ícones da marca).
-$binaryAllowed = '^(assets/fork/|.github/media/)'
+# Ficheiros binários não têm linhas para analisar: só passam os do próprio fork (ícones da marca e
+# capturas do README, feitas com dados de demonstração).
+$binaryAllowed = '^(assets/fork/|\.github/media/)'
 foreach ($line in git diff --numstat "$Upstream...$Ref") {
     $parts = $line -split "`t", 3
     if ($parts.Count -eq 3 -and $parts[0] -eq '-' -and $parts[2] -notmatch $binaryAllowed) {
