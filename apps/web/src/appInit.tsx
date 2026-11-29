@@ -48,6 +48,7 @@ import {
 } from "./hooks/useSettings";
 import { syncBrowserChromeTheme } from "./hooks/useTheme";
 import { setThemedContextMenus } from "./localApi";
+import { startBlabsFirstRunDefaults } from "./fork/blabsFirstRun";
 import { startThreadVisitedMigration } from "./hooks/useThreadVisitedMigration";
 import { installDesktopPasteAsText } from "./lib/desktopPasteAsText";
 import {
@@ -278,6 +279,7 @@ export function startAppServices(): AppRouter {
   installDesktopPasteAsText(window.desktopBridge, window);
   guardDomAgainstPageTranslation();
 
+  startBlabsFirstRunDefaults();
   startClientAppearance();
   startI18n();
   startDocumentTitle(router);
