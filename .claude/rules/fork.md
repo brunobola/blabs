@@ -1,8 +1,7 @@
 # Fork pessoal do T3 Code
 
 Este repositório é o fork pessoal e privado (`brunobola/t3codelabs`). O código base é o do T3 Code.
-A pasta de trabalho é `..\t3codelabs`. Não confundir com `..\t3-code-labs`,
-que é o projeto do tema.
+Não confundir com o repositório do tema BolaLabs (`t3-code-labs`), que é outro projeto.
 
 ## Remotes
 
@@ -40,8 +39,14 @@ merge driver local. O `fork/release.ps1 -Sync` configura-o; à mão, uma vez por
 
 ```sh
 git config merge.blabs-i18n.driver "node fork/i18n-merge.mjs %O %A %B"
+git config merge.blabs-ours.driver true
 echo "apps/*/src/i18n/translations/*.json merge=blabs-i18n" >> .git/info/attributes
+echo ".github/SECURITY.md merge=blabs-ours" >> .git/info/attributes
+echo ".github/ISSUE_TEMPLATE/config.yml merge=blabs-ours" >> .git/info/attributes
 ```
+
+O `blabs-ours` mantém sempre a versão do fork da política de segurança e dos contactos das issues,
+que mandam os relatos do Blabs para este repositório e não para o original.
 
 Sem esta configuração, o `git merge-tree` e o `git merge` mostram esses ficheiros como conflito. Depois
 do merge, `pwsh -NoProfile -File fork/vp.ps1 run i18n:check` confirma o resultado.
@@ -77,9 +82,10 @@ logótipo nem os ícones do T3 Code. Instala-se ao lado da app oficial sem colid
 - **Texto da interface:** o que fala da app que se está a usar diz "Blabs". O que descreve o servidor,
   o T3 Connect ou o `t3.codes` continua a dizer "T3 Code", porque é verdade: são do original.
 - **Atualizações.** Compilar e instalar é correr `fork/release.ps1` (`-Sync` junta primeiro o
-  original; sem `-Sync` compila o `main` atual). Com `updateRepository` em `fork/blabs.config.json`,
-  a build lê as atualizações das releases desse repositório público (variável
-  `BLABS_UPDATE_REPOSITORY`, em `scripts/lib/desktop-flavor.ts`). Vazio, não há feed. Nunca lê o
+  original; sem `-Sync` compila o `main` atual). `updateRepository` em `fork/blabs.config.json` é
+  onde o `-Publish` cria as releases. Só com `"allowUnsignedUpdates": true` a build também lê as
+  atualizações dessas releases (variável `BLABS_UPDATE_REPOSITORY`, em
+  `scripts/lib/desktop-flavor.ts`); sem isso, quem usa transfere as versões novas à mão. Nunca lê o
   feed da app oficial.
 - **Código:** a variante liga-se com `T3CODE_DESKTOP_FLAVOR=blabs` na compilação, que fica gravado no
   `package.json` da app. O nome e a identidade estão em `apps/desktop/src/app/DesktopFlavor.ts` e
@@ -104,32 +110,20 @@ link**; no Blabs, **Add environment** e colar o link ou o código.
 
 Só quando o utilizador pedir. O repositório privado (`origin`) não muda: nunca fazer force push nele.
 
-1. Correr `pwsh -NoProfile -File fork/prepublish-check.ps1` e resolver os bloqueios.
-2. Se aparecerem e-mails pessoais, reescrever num clone novo, fora desta pasta, e enviar só para o
-   repositório novo:
-
-   ```sh
-   git clone --no-local <pasta-deste-repo> ../blabs-public
-   cd ../blabs-public
-   git filter-repo --mailmap ../mailmap.txt
-   git remote add public https://github.com/<owner>/<repo>.git
-   git push public main
-   ```
-
-   O `mailmap.txt` fica fora do repositório, uma linha por e-mail:
-   `Nome <id+login@users.noreply.github.com> <email-pessoal>`. A reescrita muda os SHAs a partir do
-   primeiro commit reescrito, por isso a partir daí as releases saem de um clone do repositório
-   público (com o remote `upstream` acrescentado), não deste.
-   O `fork/prepublish-check.ps1` também bloqueia caminhos locais: este ficheiro tem o caminho da
-   pasta de trabalho, por isso tirá-lo ou generalizá-lo antes de publicar.
-
-3. Desligar as Actions no repositório novo:
-   `gh api -X PUT repos/<owner>/<repo>/actions/permissions -F enabled=false`.
-4. Pôr `"updateRepository": "<owner>/<repo>"` em `fork/blabs.config.json`, trocar `OWNER/REPO` em
-   `.github/README.md` e `.github/README.pt.md`, e gravar o commit.
-5. `pwsh -NoProfile -File fork/release.ps1 -Sync -Publish`. Cria a release `v<versão>` com o
-   instalador, o `.blockmap` e o `latest.yml`, e as notas tiradas do `git log` desde a release
-   anterior. O commit tem de estar no `main` do repositório público.
+1. Ver o que falta: `pwsh -NoProfile -File fork/prepublish-check.ps1`. Os e-mails pessoais e o
+   `OWNER/REPO` dos READMEs ficam a cargo do passo seguinte; o resto tem de ser resolvido aqui.
+2. Preparar sem publicar: `pwsh -NoProfile -File fork/publish.ps1 -Repository <owner>/<repo>`.
+   Clona para uma pasta ao lado (`../<repo>`), troca os e-mails pessoais pelo noreply do GitHub,
+   tira caminhos locais do histórico, aponta o Blabs e os READMEs para o repositório e corre a
+   verificação. Os commits do original ficam com os mesmos SHAs (o script confirma), por isso os
+   merges seguintes continuam limpos. Ver o resultado e apagar a pasta.
+3. Publicar: o mesmo comando com `-Create`. Cria o repositório público, desliga as Actions antes do
+   primeiro push, envia o `main` e repete a verificação. `-AllowUnsignedUpdates` liga as
+   atualizações automáticas sem assinatura de código (ver "Atualizações" acima).
+4. A partir daí a pasta de trabalho é o clone novo: os SHAs do fork mudaram. Lá,
+   `pwsh -NoProfile -File fork/release.ps1 -Publish` cria a release `v<versão>` com o instalador, o
+   `.blockmap`, o `latest.yml` e as notas tiradas do `git log` desde a release anterior. O
+   repositório privado fica como arquivo.
 
 ## Contribuir para o original
 

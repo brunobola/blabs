@@ -120,12 +120,16 @@ if ($Sync) {
         Write-Host "$incoming commits novos no original."
         # As traduções são conjuntos de chaves: o fork/i18n-merge.mjs junta-as sem conflitos.
         # A configuração é local (não vai no repositório), por isso garante-se aqui em cada clone.
+        # A política de segurança e os modelos de issues do Blabs ficam sempre na versão do fork.
         git config merge.blabs-i18n.driver 'node fork/i18n-merge.mjs %O %A %B'
+        git config merge.blabs-ours.driver true
         $attributes = git rev-parse --git-path info/attributes
-        $rule = 'apps/*/src/i18n/translations/*.json merge=blabs-i18n'
-        if (-not ((Test-Path $attributes) -and ((Get-Content $attributes) -contains $rule))) {
-            New-Item -ItemType Directory -Force (Split-Path $attributes) | Out-Null
-            Add-Content -Path $attributes -Value $rule
+        New-Item -ItemType Directory -Force (Split-Path $attributes) | Out-Null
+        foreach ($rule in 'apps/*/src/i18n/translations/*.json merge=blabs-i18n',
+            '.github/SECURITY.md merge=blabs-ours', '.github/ISSUE_TEMPLATE/config.yml merge=blabs-ours') {
+            if (-not ((Test-Path $attributes) -and ((Get-Content $attributes) -contains $rule))) {
+                Add-Content -Path $attributes -Value $rule
+            }
         }
         git merge --no-edit upstream/main
         if ($LASTEXITCODE -ne 0) {
@@ -178,7 +182,9 @@ Write-Step "A compilar o Blabs $version ($commit)"
 # O Blabs nunca lê o feed da app oficial: só o do seu repositório, quando há um configurado.
 $env:GITHUB_REPOSITORY = $null
 $env:T3CODE_DESKTOP_UPDATE_REPOSITORY = $null
-$env:BLABS_UPDATE_REPOSITORY = $updateRepository
+# Sem "allowUnsignedUpdates" a build não traz feed: as releases publicam-se na mesma e quem usa
+# o Blabs transfere as versões novas à mão.
+$env:BLABS_UPDATE_REPOSITORY = if ($allowUnsignedUpdates) { $updateRepository } else { $null }
 # Sem assinatura de código, quem publicar releases nesse repositório instala código em todas as
 # máquinas. Só com "allowUnsignedUpdates": true em fork/blabs.config.json, decidido de propósito.
 $env:BLABS_ALLOW_UNSIGNED_UPDATES = if ($allowUnsignedUpdates) { 'true' } else { $null }
@@ -230,13 +236,17 @@ if (-not $NoInstall) {
 
 if ($Publish) {
     Write-Step "A publicar a release v$version em $updateRepository"
-    $blockmap = "$installer.blockmap"
-    $latestYml = Join-Path $outputDir 'latest.yml'
-    foreach ($file in @($blockmap, $latestYml)) {
-        if (-not (Test-Path $file)) { throw "Não encontrei $file. A compilação tinha o feed configurado?" }
-    }
-    if ((Get-Content -Raw $latestYml) -notmatch "(?m)^version: $([regex]::Escape($version))\s*$") {
-        throw "O latest.yml não é da versão $version."
+    $assets = @($installer)
+    if ($allowUnsignedUpdates) {
+        $blockmap = "$installer.blockmap"
+        $latestYml = Join-Path $outputDir 'latest.yml'
+        foreach ($file in @($blockmap, $latestYml)) {
+            if (-not (Test-Path $file)) { throw "Não encontrei $file. A compilação tinha o feed configurado?" }
+        }
+        if ((Get-Content -Raw $latestYml) -notmatch "(?m)^version: $([regex]::Escape($version))\s*$") {
+            throw "O latest.yml não é da versão $version."
+        }
+        $assets += $blockmap, $latestYml
     }
 
     $previousTag = "$(gh release view --repo $updateRepository --json tagName --jq .tagName 2>$null)".Trim()
@@ -251,7 +261,7 @@ if ($Publish) {
     New-ReleaseNotes $previousTag | Set-Content -Encoding utf8 $notesFile
     try {
         Invoke-Checked 'gh release create' {
-            gh release create "v$version" $installer $blockmap $latestYml --repo $updateRepository `
+            gh release create "v$version" @assets --repo $updateRepository `
                 --target $commitFull --title "Blabs $version" --notes-file $notesFile --latest
         }
     } finally {
