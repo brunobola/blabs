@@ -1,0 +1,196 @@
+import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import { resolveProviderInstanceDisplayName } from "@t3tools/client-runtime/state/provider-instance-display";
+import {
+  type EnvironmentId,
+  type HostPressure,
+  type HostPressureLevel,
+  type ServerProvider,
+  type ServerProviderUsageWindow,
+  worstHostPressureLevel,
+} from "@t3tools/contracts";
+import { providersWithLimits, remainingPercent } from "@t3tools/shared/usageLimits";
+import { msg } from "gt-react";
+
+import { resolveSidebarThreadStatus } from "~/components/Sidebar.logic";
+
+// Fork-only. Everything here reads state the server already pushes; nothing polls.
+
+export const STATUS_BAR_ITEMS = ["connection", "agents", "usage", "machine"] as const;
+export type StatusBarItem = (typeof STATUS_BAR_ITEMS)[number];
+
+export const STATUS_BAR_ITEM_LABELS: Record<StatusBarItem, string> = {
+  connection: msg("Connection", { $context: "status bar item: server connection" }),
+  agents: msg("Agents", { $context: "status bar item: running agents" }),
+  usage: msg("Usage left", { $context: "status bar item: provider usage limits" }),
+  machine: msg("Machine load", { $context: "status bar item: CPU and memory pressure" }),
+};
+
+export type StatusTone = "ok" | "busy" | "warning" | "error" | "idle";
+
+const PHASE_RANK: Record<EnvironmentConnectionPhase, number> = {
+  error: 0,
+  reconnecting: 1,
+  connecting: 2,
+  offline: 3,
+  unsupported: 4,
+  available: 5,
+  connected: 6,
+};
+
+export interface ConnectionSummary {
+  readonly total: number;
+  readonly connected: number;
+  /** The least healthy phase, which the dot shows. */
+  readonly phase: EnvironmentConnectionPhase | null;
+  /** The label of the only environment, or of the least healthy one. */
+  readonly label: string | null;
+}
+
+export function summarizeConnections(
+  environments: ReadonlyArray<{
+    readonly label: string;
+    readonly connection: { readonly phase: EnvironmentConnectionPhase };
+  }>,
+): ConnectionSummary {
+  let worst: (typeof environments)[number] | null = null;
+  let connected = 0;
+  for (const environment of environments) {
+    if (environment.connection.phase === "connected") connected += 1;
+    if (
+      worst === null ||
+      PHASE_RANK[environment.connection.phase] < PHASE_RANK[worst.connection.phase]
+    ) {
+      worst = environment;
+    }
+  }
+  return {
+    total: environments.length,
+    connected,
+    phase: worst?.connection.phase ?? null,
+    label: worst?.label ?? null,
+  };
+}
+
+export interface ThreadTarget {
+  readonly environmentId: EnvironmentId;
+  readonly threadId: EnvironmentThreadShell["id"];
+}
+
+export interface AgentActivity {
+  readonly working: number;
+  readonly needsYou: number;
+  readonly nextWorking: ThreadTarget | null;
+  readonly nextNeedsYou: ThreadTarget | null;
+}
+
+const NEEDS_YOU = new Set(["approval", "input", "request"]);
+const WORKING = new Set(["working", "preparing"]);
+
+/**
+ * Counts across every live thread. Returned as a string so a subscription re-renders the bar only
+ * when a count or a jump target changes, not on every streamed item.
+ */
+export function agentActivityKey(threads: ReadonlyArray<EnvironmentThreadShell>): string {
+  let working = 0;
+  let needsYou = 0;
+  let nextWorking: EnvironmentThreadShell | null = null;
+  let nextNeedsYou: EnvironmentThreadShell | null = null;
+  for (const thread of threads) {
+    if (thread.archivedAt !== null || thread.deletedAt !== null) continue;
+    const status = resolveSidebarThreadStatus(thread);
+    if (NEEDS_YOU.has(status)) {
+      needsYou += 1;
+      if (nextNeedsYou === null || thread.updatedAt < nextNeedsYou.updatedAt) nextNeedsYou = thread;
+    } else if (WORKING.has(status)) {
+      working += 1;
+      if (nextWorking === null || thread.updatedAt > nextWorking.updatedAt) nextWorking = thread;
+    }
+  }
+  const target = (thread: EnvironmentThreadShell | null) =>
+    thread === null ? null : { environmentId: thread.environmentId, threadId: thread.id };
+  return JSON.stringify({
+    working,
+    needsYou,
+    nextWorking: target(nextWorking),
+    nextNeedsYou: target(nextNeedsYou),
+  } satisfies AgentActivity);
+}
+
+export function parseAgentActivity(key: string): AgentActivity {
+  return JSON.parse(key) as AgentActivity;
+}
+
+export interface UsageChip {
+  readonly key: string;
+  readonly name: string;
+  /** Room left in the tightest window, 0-100. */
+  readonly left: number;
+  readonly tone: StatusTone;
+  readonly windows: ReadonlyArray<{ readonly label: string; readonly left: number }>;
+}
+
+/** Same thresholds as the thread details usage rows. */
+export function usageTone(left: number): StatusTone {
+  if (left <= 10) return "error";
+  if (left <= 20) return "warning";
+  return "ok";
+}
+
+const MAX_USAGE_CHIPS = 3;
+
+export function summarizeUsage(
+  providersByEnvironment: ReadonlyMap<EnvironmentId, ReadonlyArray<ServerProvider>>,
+  connectedEnvironmentIds: ReadonlySet<EnvironmentId>,
+): ReadonlyArray<UsageChip> {
+  const chips = new Map<string, UsageChip>();
+  for (const [environmentId, providers] of providersByEnvironment) {
+    if (!connectedEnvironmentIds.has(environmentId)) continue;
+    for (const provider of providersWithLimits(providers)) {
+      const limits = provider.usageLimits;
+      const windows = (limits?.windows ?? []).filter(isShownWindow);
+      if (limits === undefined || limits.unavailable !== undefined || windows.length === 0)
+        continue;
+      // The same login seen from two environments is one account.
+      const key = limits.credentialFingerprint ?? `${environmentId}:${provider.instanceId}`;
+      if (chips.has(key)) continue;
+      const shown = windows.map((window) => ({
+        label: window.label,
+        left: remainingPercent(window),
+      }));
+      const left = Math.min(...shown.map((window) => window.left));
+      chips.set(key, {
+        key,
+        name: resolveProviderInstanceDisplayName(provider),
+        left,
+        tone: usageTone(left),
+        windows: shown,
+      });
+    }
+  }
+  return [...chips.values()].toSorted((a, b) => a.left - b.left).slice(0, MAX_USAGE_CHIPS);
+}
+
+/** Model-specific windows only apply to some threads, so the bar leaves them to the thread view. */
+function isShownWindow(window: ServerProviderUsageWindow): boolean {
+  return window.modelIds === undefined || window.modelIds.length === 0;
+}
+
+export function worstMachineLevel(
+  pressures: ReadonlyArray<HostPressure | undefined>,
+): HostPressureLevel {
+  let worst: HostPressureLevel = "none";
+  for (const pressure of pressures) {
+    if (pressure === undefined) continue;
+    const level = worstHostPressureLevel(pressure);
+    if (level === "severe") return "severe";
+    if (level === "elevated") worst = "elevated";
+  }
+  return worst;
+}
+
+export function parseHiddenItems(value: ReadonlyArray<string>): ReadonlySet<StatusBarItem> {
+  return new Set(
+    value.filter((item): item is StatusBarItem => STATUS_BAR_ITEMS.includes(item as StatusBarItem)),
+  );
+}

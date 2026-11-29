@@ -541,6 +541,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     desktopOnly: true,
   },
   {
+    id: "status-bar",
+    title: msg("Status bar"),
+    to: "/settings/labs",
+    searchTerms: [msg("bottom footer usage limits agents working connection machine load")],
+  },
+  {
     id: "boring-sidebar-multiline",
     title: msg("Two-line folder rows"),
     to: "/settings/labs",

@@ -1,0 +1,18 @@
+/* Fork-only. While the status bar shows, every page of the app shell ends above it. Inside the
+   utilities layer: a layered !important (the wrapper's h-dvh!) beats any unlayered one. */
+@layer utilities {
+  :root[data-blabs-status-bar] {
+    --blabs-status-bar-height: 1.5rem;
+  }
+
+  :root[data-blabs-status-bar] [data-slot="sidebar-wrapper"],
+  :root[data-blabs-status-bar] [data-slot="sidebar-wrapper"] > [data-slot="sidebar-inset"] {
+    height: calc(100dvh - var(--blabs-status-bar-height)) !important;
+    min-height: 0 !important;
+  }
+
+  :root[data-blabs-status-bar] [data-slot="sidebar-container"] {
+    bottom: var(--blabs-status-bar-height) !important;
+    height: auto !important;
+  }
+}
