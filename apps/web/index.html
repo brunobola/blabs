@@ -733,6 +733,15 @@
       </div>
     </div>
     <script>
+      // Fork: a desktop build with its own name (Blabs) announces that name on the splash.
+      if (desktopDisplayName) {
+        document.getElementById("boot-shell-logo")?.setAttribute("alt", desktopDisplayName);
+        document
+          .getElementById("boot-shell-card")
+          ?.setAttribute("aria-label", `${desktopDisplayName} splash screen`);
+      }
+    </script>
+    <script>
       const migrationLabel = document.getElementById("boot-shell-progress");
       const readMigrationProgress = window.desktopBridge?.getDatabaseMigrationProgress;
       if (readMigrationProgress && migrationLabel) {
