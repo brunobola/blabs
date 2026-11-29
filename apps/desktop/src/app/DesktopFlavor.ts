@@ -8,23 +8,24 @@ import * as NodePath from "node:path";
 const DESKTOP_FLAVOR_ENV = "T3CODE_DESKTOP_FLAVOR";
 
 export interface DesktopFlavor {
-  readonly id: "labs";
+  readonly id: "blabs";
   readonly baseName: string;
   readonly homeDirectoryName: string;
   readonly userDataDirectoryName: string;
   readonly appUserModelId: string;
 }
 
-export const LABS_FLAVOR: DesktopFlavor = {
-  id: "labs",
-  baseName: "T3 Code Labs",
-  homeDirectoryName: ".t3-labs",
-  userDataDirectoryName: "t3code-labs",
-  appUserModelId: "com.t3codelabs.desktop",
+// Blabs: BolaLabs' unofficial fork of T3 Code. Its own name keeps T3 Tools' marks out of it.
+export const BLABS_FLAVOR: DesktopFlavor = {
+  id: "blabs",
+  baseName: "Blabs",
+  homeDirectoryName: ".blabs",
+  userDataDirectoryName: "blabs",
+  appUserModelId: "com.bolalabs.blabs",
 };
 
 export function resolveDesktopFlavor(value: string | undefined): DesktopFlavor | undefined {
-  return value?.trim().toLowerCase() === LABS_FLAVOR.id ? LABS_FLAVOR : undefined;
+  return value?.trim().toLowerCase() === BLABS_FLAVOR.id ? BLABS_FLAVOR : undefined;
 }
 
 function readStampedFlavor(appPath: string): string | undefined {

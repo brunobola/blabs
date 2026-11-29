@@ -14,7 +14,7 @@ import * as Path from "effect/Path";
 
 import * as DesktopConfig from "./DesktopConfig.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
-import { LABS_FLAVOR, prepareDesktopFlavor, resolveDesktopFlavor } from "./DesktopFlavor.ts";
+import { BLABS_FLAVOR, prepareDesktopFlavor, resolveDesktopFlavor } from "./DesktopFlavor.ts";
 import { resolveUserDataPath } from "./DesktopUserData.ts";
 
 const withTempHome = <A>(run: (home: string) => A): A => {
@@ -65,10 +65,10 @@ const makeEnvironment = (env: Record<string, string | undefined>) =>
   );
 
 describe("DesktopFlavor", () => {
-  it("recognizes only the labs flavor", () => {
+  it("recognizes only the blabs flavor", () => {
     assert.strictEqual(resolveDesktopFlavor(undefined), undefined);
     assert.strictEqual(resolveDesktopFlavor("nightly"), undefined);
-    assert.strictEqual(resolveDesktopFlavor(" Labs "), LABS_FLAVOR);
+    assert.strictEqual(resolveDesktopFlavor(" Blabs "), BLABS_FLAVOR);
   });
 
   it("leaves the official build untouched", () =>
@@ -82,23 +82,23 @@ describe("DesktopFlavor", () => {
       assert.deepStrictEqual(NodeFS.readdirSync(home), []);
     }));
 
-  it("gives a packaged labs build its own home and keeps t3code:// links with the official app", () =>
+  it("gives a packaged Blabs build its own home and keeps t3code:// links with the official app", () =>
     withTempHome((home) => {
       const appPath = NodePath.join(home, "app");
       NodeFS.mkdirSync(appPath);
       NodeFS.writeFileSync(
         NodePath.join(appPath, "package.json"),
-        JSON.stringify({ name: "t3code-labs", t3codeFlavor: "labs" }),
+        JSON.stringify({ name: "blabs", t3codeFlavor: "blabs" }),
       );
       const { app, registered } = fakeApp({ isPackaged: true, appPath });
       const env: NodeJS.ProcessEnv = {};
 
-      assert.strictEqual(prepareDesktopFlavor({ app, env, homeDirectory: home }), LABS_FLAVOR);
+      assert.strictEqual(prepareDesktopFlavor({ app, env, homeDirectory: home }), BLABS_FLAVOR);
 
-      const labsHome = NodePath.join(home, ".t3-labs");
+      const labsHome = NodePath.join(home, ".blabs");
       assert.strictEqual(env.T3CODE_HOME, labsHome);
-      assert.strictEqual(env.T3CODE_DESKTOP_FLAVOR, "labs");
-      assert.strictEqual(env.T3CODE_DESKTOP_APP_USER_MODEL_ID, LABS_FLAVOR.appUserModelId);
+      assert.strictEqual(env.T3CODE_DESKTOP_FLAVOR, "blabs");
+      assert.strictEqual(env.T3CODE_DESKTOP_APP_USER_MODEL_ID, BLABS_FLAVOR.appUserModelId);
       assert.isFalse(app.setAsDefaultProtocolClient("t3code"));
       assert.deepStrictEqual(registered, []);
       const stateDir = NodePath.join(labsHome, "userdata");
@@ -117,7 +117,7 @@ describe("DesktopFlavor", () => {
       NodeFS.mkdirSync(NodePath.dirname(settingsPath), { recursive: true });
       NodeFS.writeFileSync(settingsPath, '{"localEnvironmentEnabled":true}');
       const { app } = fakeApp({ isPackaged: false });
-      const env: NodeJS.ProcessEnv = { T3CODE_DESKTOP_FLAVOR: "labs", T3CODE_HOME: custom };
+      const env: NodeJS.ProcessEnv = { T3CODE_DESKTOP_FLAVOR: "blabs", T3CODE_HOME: custom };
 
       prepareDesktopFlavor({ app, env, homeDirectory: home });
 
@@ -128,24 +128,24 @@ describe("DesktopFlavor", () => {
       );
     }));
 
-  it.effect("names the labs window and Electron profile apart from the official app", () =>
+  it.effect("names the Blabs window and Electron profile apart from the official app", () =>
     Effect.gen(function* () {
       const official = yield* makeEnvironment({});
-      const labs = yield* makeEnvironment({ T3CODE_DESKTOP_FLAVOR: "labs" });
+      const labs = yield* makeEnvironment({ T3CODE_DESKTOP_FLAVOR: "blabs" });
 
       assert.strictEqual(official.displayName, "T3 Code (Beta)");
       assert.isTrue(Option.isNone(official.userDataDirectoryName));
       assert.strictEqual(official.appUserModelId, "com.t3tools.t3code");
-      assert.strictEqual(labs.displayName, "T3 Code Labs (Beta)");
-      assert.deepStrictEqual(labs.userDataDirectoryName, Option.some("t3code-labs"));
+      assert.strictEqual(labs.displayName, "Blabs");
+      assert.deepStrictEqual(labs.userDataDirectoryName, Option.some("blabs"));
     }),
   );
 
-  it.effect("starts the labs profile empty instead of adopting the official app's keys", () =>
+  it.effect("starts the Blabs profile empty instead of adopting the official app's keys", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-labs-profile-" });
+      const directory = yield* fs.makeTempDirectoryScoped({ prefix: "blabs-profile-" });
       yield* fs.makeDirectory(path.join(directory, "t3code"), { recursive: true });
       yield* fs.writeFileString(path.join(directory, "t3code", "Local State"), "official keys");
 
@@ -153,11 +153,11 @@ describe("DesktopFlavor", () => {
         appDataDirectory: directory,
         isDevelopment: false,
         platform: "win32",
-        userDataDirectoryName: Option.some("t3code-labs"),
+        userDataDirectoryName: Option.some("blabs"),
       });
 
-      assert.strictEqual(resolved, path.join(directory, "t3code-labs"));
-      assert.isFalse(yield* fs.exists(path.join(directory, "t3code-labs", "Local State")));
+      assert.strictEqual(resolved, path.join(directory, "blabs"));
+      assert.isFalse(yield* fs.exists(path.join(directory, "blabs", "Local State")));
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 });

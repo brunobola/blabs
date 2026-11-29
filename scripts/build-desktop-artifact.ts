@@ -3975,8 +3975,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
       : undefined;
   const buildFlavor = yield* resolveBuildFlavor;
   const stagePackageJson: StagePackageJson = {
-    // The name sets the install folder and updater cache, so a flavor needs its own.
-    name: buildFlavor === undefined ? "t3code" : `t3code-${buildFlavor.id}`,
+    name: buildFlavor?.packageName ?? "t3code",
     version: appVersion,
     buildVersion: appVersion,
     t3codeCommitHash: commitHash,

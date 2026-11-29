@@ -3,19 +3,22 @@
 export const DESKTOP_FLAVOR_ENV = "T3CODE_DESKTOP_FLAVOR";
 
 export interface DesktopBuildFlavor {
-  readonly id: "labs";
+  readonly id: "blabs";
   readonly productName: string;
+  readonly packageName: string;
   readonly appId: string;
   readonly artifactName: string;
 }
 
-export const LABS_BUILD_FLAVOR: DesktopBuildFlavor = {
-  id: "labs",
-  productName: "T3 Code Labs",
-  appId: "com.t3codelabs.desktop",
-  artifactName: "T3-Code-Labs-${version}-${arch}.${ext}",
+export const BLABS_BUILD_FLAVOR: DesktopBuildFlavor = {
+  id: "blabs",
+  productName: "Blabs",
+  // Sets the install folder (%LOCALAPPDATA%/Programs/blabs) and the updater cache name.
+  packageName: "blabs",
+  appId: "com.bolalabs.blabs",
+  artifactName: "Blabs-${version}-${arch}.${ext}",
 };
 
 export function resolveDesktopBuildFlavor(value: string | undefined) {
-  return value?.trim().toLowerCase() === LABS_BUILD_FLAVOR.id ? LABS_BUILD_FLAVOR : undefined;
+  return value?.trim().toLowerCase() === BLABS_BUILD_FLAVOR.id ? BLABS_BUILD_FLAVOR : undefined;
 }

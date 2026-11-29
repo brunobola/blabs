@@ -6,7 +6,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 
 import { createBuildConfig } from "./build-desktop-artifact.ts";
-import { LABS_BUILD_FLAVOR } from "./lib/desktop-flavor.ts";
+import { BLABS_BUILD_FLAVOR } from "./lib/desktop-flavor.ts";
 
 const windowsConfig = (env: Record<string, string>) =>
   createBuildConfig("win", "nsis", "0.1.13", false, false, undefined, undefined).pipe(
@@ -25,16 +25,16 @@ it.layer(NodeServices.layer)("build-desktop-artifact flavor", (it) => {
     }),
   );
 
-  it.effect("installs the labs flavor under its own identity with no update feed", () =>
+  it.effect("installs Blabs under its own identity with no update feed", () =>
     Effect.gen(function* () {
       const labs = yield* windowsConfig({
         GITHUB_REPOSITORY: "pingdotgg/t3code",
-        T3CODE_DESKTOP_FLAVOR: "labs",
+        T3CODE_DESKTOP_FLAVOR: "blabs",
       });
 
-      assert.strictEqual(labs.appId, "com.t3codelabs.desktop");
-      assert.strictEqual(labs.productName, "T3 Code Labs");
-      assert.strictEqual(labs.artifactName, "T3-Code-Labs-${version}-${arch}.${ext}");
+      assert.strictEqual(labs.appId, "com.bolalabs.blabs");
+      assert.strictEqual(labs.productName, "Blabs");
+      assert.strictEqual(labs.artifactName, "Blabs-${version}-${arch}.${ext}");
       assert.isNull(labs.publish);
     }),
   );
@@ -47,9 +47,9 @@ it.layer(NodeServices.layer)("build-desktop-artifact flavor", (it) => {
         path.join(import.meta.dirname, "../apps/desktop/src/app/DesktopFlavor.ts"),
       );
 
-      assert.include(runtime, `baseName: "${LABS_BUILD_FLAVOR.productName}"`);
-      assert.include(runtime, `appUserModelId: "${LABS_BUILD_FLAVOR.appId}"`);
-      assert.include(runtime, `id: "${LABS_BUILD_FLAVOR.id}"`);
+      assert.include(runtime, `baseName: "${BLABS_BUILD_FLAVOR.productName}"`);
+      assert.include(runtime, `appUserModelId: "${BLABS_BUILD_FLAVOR.appId}"`);
+      assert.include(runtime, `id: "${BLABS_BUILD_FLAVOR.id}"`);
     }),
   );
 });

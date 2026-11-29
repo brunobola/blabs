@@ -111,7 +111,8 @@ export function resolveDesktopAppBranding(input: {
   return {
     baseName,
     stageLabel,
-    displayName: `${baseName} (${stageLabel})`,
+    // A fork's own name stands alone; the stage label belongs to the official channels.
+    displayName: input.baseName === undefined ? `${baseName} (${stageLabel})` : baseName,
   };
 }
 

@@ -1,5 +1,5 @@
-# Compila e instala a build privada "T3 Code Labs" a partir do main deste fork.
-# A Labs instala-se ao lado da app oficial (pasta, perfil, T3 home e atalho próprios) e liga-se
+# Compila e instala o Blabs, a app desktop deste fork, a partir do main.
+# O Blabs instala-se ao lado da app oficial (pasta, perfil, T3 home e atalho próprios) e liga-se
 # ao servidor da app oficial como ambiente remoto. A app oficial e as atualizações dela não mudam.
 #
 #   pwsh -NoProfile -File fork/release.ps1          # verifica, compila e instala o main atual
@@ -16,9 +16,9 @@ $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
 $vp = Join-Path $PSScriptRoot 'vp.ps1'
-$outputDir = Join-Path $root 'release\labs'
-$installDir = Join-Path $env:LOCALAPPDATA 'Programs\t3code-labs'
-$labsExe = Join-Path $installDir 'T3 Code Labs.exe'
+$outputDir = Join-Path $root 'release\blabs'
+$installDir = Join-Path $env:LOCALAPPDATA 'Programs\blabs'
+$blabsExe = Join-Path $installDir 'Blabs.exe'
 $officialMonitor = Join-Path $env:LOCALAPPDATA 'Programs\t3-code-desktop\resources\resource-monitor\t3-resource-monitor.exe'
 
 function Write-Step([string]$message) { Write-Host "==> $message" -ForegroundColor Cyan }
@@ -61,7 +61,7 @@ if ($Sync -and ((git rev-list --count origin/main..main).Trim() -ne '0')) {
 }
 
 # O monitor de recursos é Rust. Sem Rust e Visual Studio Build Tools, usa o da app oficial, compilado
-# do mesmo código. A Labs só o usa se o "Local environment" for ligado nela.
+# do mesmo código. O Blabs só o usa se o "Local environment" for ligado nela.
 $env:T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR = $null
 if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
     if (-not (Test-Path $officialMonitor)) {
@@ -74,21 +74,21 @@ if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
 }
 
 $desktopVersion = (Get-Content -Raw (Join-Path $root 'apps\desktop\package.json') | ConvertFrom-Json).version
-$version = "$desktopVersion-labs.$(Get-Date -Format yyyyMMddHHmm)"
+$version = "$desktopVersion-blabs.$(Get-Date -Format yyyyMMddHHmm)"
 $commit = (git rev-parse --short=12 HEAD).Trim()
-Write-Step "A compilar T3 Code Labs $version ($commit)"
+Write-Step "A compilar o Blabs $version ($commit)"
 
-# Sem repositório de atualizações: a Labs nunca lê o feed da app oficial.
+# Sem repositório de atualizações: o Blabs nunca lê o feed da app oficial.
 $env:GITHUB_REPOSITORY = $null
 $env:T3CODE_DESKTOP_UPDATE_REPOSITORY = $null
-$env:T3CODE_DESKTOP_FLAVOR = 'labs'
+$env:T3CODE_DESKTOP_FLAVOR = 'blabs'
 # As builds oficiais do Windows não trazem a cache de arranque do servidor (são compiladas fora do
 # Windows). Gerada aqui, ultrapassa o limite de ficheiros que a validação do instalador aceita.
 $env:T3CODE_DESKTOP_UNTRUSTED_BUNDLE = 'true'
 try {
     Invoke-Checked 'A compilação' {
         pwsh -NoProfile -File $vp run dist:desktop:artifact --platform win --target nsis --arch x64 `
-            --build-version $version --output-dir release/labs
+            --build-version $version --output-dir release/blabs
     }
 } finally {
     $env:T3CODE_DESKTOP_FLAVOR = $null
@@ -96,12 +96,12 @@ try {
     $env:T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR = $null
 }
 
-$installer = Join-Path $outputDir "T3-Code-Labs-$version-x64.exe"
+$installer = Join-Path $outputDir "Blabs-$version-x64.exe"
 if (-not (Test-Path $installer)) { throw "Não encontrei o instalador $installer." }
 Write-Host "Instalador: $installer"
 
 # Guarda só os três instaladores mais recentes.
-Get-ChildItem $outputDir -Filter 'T3-Code-Labs-*' |
+Get-ChildItem $outputDir -Filter 'Blabs-*' |
     Sort-Object LastWriteTime -Descending |
     Group-Object { $_.Name -replace '\.(exe|exe\.blockmap)$', '' } |
     Select-Object -Skip 3 |
@@ -115,13 +115,13 @@ if ($process.ExitCode -ne 0) { throw "O instalador terminou com o código $($pro
 
 $installed = Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall |
     ForEach-Object { Get-ItemProperty $_.PSPath } |
-    Where-Object { $_.DisplayName -like 'T3 Code Labs*' } |
+    Where-Object { $_.DisplayName -like 'Blabs *' } |
     Select-Object -First 1
 if (-not $installed -or $installed.DisplayVersion -ne $version) {
     throw "A versão instalada não é $version (encontrei: $($installed.DisplayVersion))."
 }
-Write-Host "T3 Code Labs $version instalada em $installDir." -ForegroundColor Green
+Write-Host "Blabs $version instalado em $installDir." -ForegroundColor Green
 
-if (-not (Get-Process -Name 'T3 Code Labs' -ErrorAction SilentlyContinue)) {
-    Start-Process -FilePath $labsExe
+if (-not (Get-Process -Name 'Blabs' -ErrorAction SilentlyContinue)) {
+    Start-Process -FilePath $blabsExe
 }

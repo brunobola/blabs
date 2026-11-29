@@ -49,29 +49,41 @@ mudou no original.
 - `git push -u fork HEAD` e abrir o PR para `pingdotgg/t3code`, só quando o utilizador pedir.
 - Seguir o `CONTRIBUTING.md`: só erros, um problema por PR, máximo de 3 abertos.
 
-## Build privada (T3 Code Labs)
+## Blabs (a app deste fork)
 
-A "T3 Code Labs" é a app desktop deste fork, instalada ao lado da app oficial sem colidir com ela.
+O **Blabs** é a app desktop deste fork: "Agent studio by BolaLabs", um fork não oficial do T3 Code.
+Tem nome e ícone próprios porque o `TRADEMARK.md` do original não deixa um fork usar o nome, o
+logótipo nem os ícones do T3 Code. Instala-se ao lado da app oficial sem colidir com ela.
 
-- **Um servidor, duas apps.** O servidor da app oficial continua dono de `~/.t3/userdata`. A Labs
+- **Um servidor, duas apps.** O servidor da app oficial continua dono de `~/.t3/userdata`. O Blabs
   arranca com o "Local environment" desligado e liga-se a esse servidor como ambiente remoto, por
   isso as threads são as mesmas nas duas, em direto. O t3sm continua a usar `~/.t3`.
-- **Limitação:** a Labs só tem servidor enquanto a app oficial estiver aberta.
-- **Identidade própria:** pasta `%LOCALAPPDATA%\Programs\t3code-labs`, perfil `%APPDATA%\t3code-labs`,
-  T3 home `~/.t3-labs`, appId e AUMID `com.t3codelabs.desktop`. Não instala o comando `t3` e não
-  regista `t3code://` no Windows: os links continuam a abrir a app oficial. Mantém a origem interna
+- **Limitação:** o Blabs só tem servidor enquanto a app oficial estiver aberta.
+- **Identidade própria:** pasta `%LOCALAPPDATA%\Programs\blabs`, perfil `%APPDATA%\blabs`, T3 home
+  `~/.blabs`, appId e AUMID `com.bolalabs.blabs`. Não instala o comando `t3` e não regista
+  `t3code://` no Windows: os links continuam a abrir a app oficial. Mantém a origem interna
   `t3code://app`, a única que o servidor oficial aceita além da de desenvolvimento.
+- **Texto da interface:** o que fala da app que se está a usar diz "Blabs". O que descreve o servidor,
+  o T3 Connect ou o `t3.codes` continua a dizer "T3 Code", porque é verdade: são do original.
 - **Sem atualizações automáticas por feed.** Atualizar é correr `fork/release.ps1` (`-Sync` junta
   primeiro o original). Sem `-Sync` compila o `main` atual.
-- **Código:** a variante liga-se com `T3CODE_DESKTOP_FLAVOR=labs` na compilação, que fica gravado no
-  `package.json` da app. Está em `apps/desktop/src/app/DesktopFlavor.ts` e em poucas linhas de
-  `main.ts`, `DesktopEnvironment.ts`, `DesktopConfig.ts`, `DesktopUserData.ts` e
-  `scripts/build-desktop-artifact.ts`. Sem a variável, tudo se comporta como no original.
+- **Código:** a variante liga-se com `T3CODE_DESKTOP_FLAVOR=blabs` na compilação, que fica gravado no
+  `package.json` da app. O nome e a identidade estão em `apps/desktop/src/app/DesktopFlavor.ts` e
+  `scripts/lib/desktop-flavor.ts` (um teste garante que coincidem). Sem a variável, tudo se comporta
+  como no original.
 
 Primeira vez, depois de instalar:
 
 1. Na app oficial: **Settings → Sharing & access → Authorized clients → Create link**.
-2. Na Labs: **Add environment** e colar o link ou o código.
+2. No Blabs: **Add environment** e colar o link ou o código.
+
+## Contribuir para o original
+
+- Só correções de erros (o `brunobola` não está em `.github/VOUCHED.td`). Funcionalidades só se um
+  maintainer pedir o PR.
+- Ideias vão para discussões Ideas, uma vez e com evidência nova. Não repetir comentários
+  (as regras banem "repeated pings").
+- O Blabs pode mencionar o T3 Code só de forma factual ("An unofficial fork of T3 Code"), sem logótipos.
 
 ## GitHub Actions
 
