@@ -122,6 +122,12 @@ The installer is written to `release/blabs`. Drop `-NoInstall` to install it as 
 
 Tell us your Blabs version and the T3 Code version you connect to.
 
+## Why "Blabs"
+
+It's short for BolaLabs. _Bola_ is Portuguese for ball, which is the ball on the icon. And yes, to
+blab is to talk a lot, which fairly describes a window full of coding agents. The status bar is there
+so you know which one is talking to you.
+
 ## Credit
 
 Blabs exists because the T3 team builds [T3 Code](https://t3.codes) in the open and publishes its

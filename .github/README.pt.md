@@ -122,6 +122,12 @@ resto das ferramentas.
 
 Indique a versão do Blabs e a versão do T3 Code a que se liga.
 
+## Porquê "Blabs"
+
+Vem de BolaLabs, e a bola do ícone é essa bola. E sim, em inglês _to blab_ é falar pelos cotovelos,
+o que descreve bem uma janela cheia de agentes de programação. A barra de estado existe para saber
+qual deles está a falar consigo.
+
 ## Créditos
 
 O Blabs existe porque a equipa T3 desenvolve o [T3 Code](https://t3.codes) às claras e publica o código
