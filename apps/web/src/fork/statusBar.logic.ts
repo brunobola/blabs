@@ -5,6 +5,7 @@ import {
   type EnvironmentId,
   type HostPressure,
   type HostPressureLevel,
+  isListedThreadLineage,
   type ServerProvider,
   type ServerProviderUsageWindow,
   worstHostPressureLevel,
@@ -88,8 +89,8 @@ const NEEDS_YOU = new Set(["approval", "input", "request"]);
 const WORKING = new Set(["working", "preparing"]);
 
 /**
- * Counts across every live thread. Returned as a string so a subscription re-renders the bar only
- * when a count or a jump target changes, not on every streamed item.
+ * Counts the threads the sidebar lists. Subagents and side chats roll their requests up to the
+ * parent. Returned as a string so the bar re-renders only when a count or jump target changes.
  */
 export function agentActivityKey(threads: ReadonlyArray<EnvironmentThreadShell>): string {
   let working = 0;
@@ -98,6 +99,7 @@ export function agentActivityKey(threads: ReadonlyArray<EnvironmentThreadShell>)
   let nextNeedsYou: EnvironmentThreadShell | null = null;
   for (const thread of threads) {
     if (thread.archivedAt !== null || thread.deletedAt !== null) continue;
+    if (!isListedThreadLineage(thread.lineage)) continue;
     const status = resolveSidebarThreadStatus(thread);
     if (NEEDS_YOU.has(status)) {
       needsYou += 1;

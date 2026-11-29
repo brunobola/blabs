@@ -31,6 +31,7 @@ const shell = (
     connectionPhase: "connected",
     archivedAt: null,
     deletedAt: null,
+    lineage: {},
     updatedAt: "2026-11-29T10:00:00.000Z",
     ...overrides,
   }) as unknown as EnvironmentThreadShell;
@@ -100,6 +101,26 @@ describe("agentActivityKey", () => {
       ]),
     );
     expect(activity).toEqual({ working: 0, needsYou: 0, nextWorking: null, nextNeedsYou: null });
+  });
+
+  it("leaves subagents and side chats to their parent row", () => {
+    const activity = parseAgentActivity(
+      agentActivityKey([
+        shell("parent", { hasPendingApprovals: true }),
+        shell("child", {
+          hasPendingApprovals: true,
+          lineage: { relationshipToParent: "subagent" },
+          updatedAt: "2026-11-29T09:00:00.000Z",
+        } as Partial<EnvironmentThreadShell>),
+        shell("side", {
+          runtime: running,
+          lineage: { sideChat: true },
+        } as Partial<EnvironmentThreadShell>),
+      ]),
+    );
+    expect(activity.needsYou).toBe(1);
+    expect(activity.working).toBe(0);
+    expect(activity.nextNeedsYou?.threadId).toBe("parent");
   });
 
   it("returns the same key while the counts stay the same", () => {

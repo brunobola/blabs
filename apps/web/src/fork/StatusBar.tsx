@@ -104,7 +104,7 @@ function StatusBarContent() {
       .map((environment) => environment.environmentId),
   );
   const activity = parseAgentActivity(
-    useAtomValue(environmentThreadShells.threadShellsAtom, agentActivityKey),
+    useAtomValue(environmentThreadShells.quietThreadShellsAtom, agentActivityKey),
   );
   const usage = summarizeUsage(useEnvironmentProviders(), connectedIds);
   const serverConfigs = useServerConfigs();
