@@ -27,9 +27,11 @@ function Invoke-Checked([string]$name, [scriptblock]$block) {
 Set-Location $source
 if (git status --porcelain) { throw 'Este clone tem alterações por gravar. Grava-as ou guarda-as primeiro.' }
 if ((git branch --show-current) -ne 'main') { throw 'Corre a partir do main.' }
+$filterRepo = { git filter-repo @args }
 if (-not (Get-Command git-filter-repo -ErrorAction SilentlyContinue)) {
     python -m git_filter_repo --version *> $null
     if ($LASTEXITCODE -ne 0) { throw 'Falta o git filter-repo: pip install git-filter-repo' }
+    $filterRepo = { python -m git_filter_repo @args }
 }
 if (Test-Path $Destination) { throw "$Destination já existe. Apaga-o ou escolhe outro -Destination." }
 
@@ -62,7 +64,7 @@ try {
     # Caminhos desta máquina que ficaram em commits antigos de scripts do fork.
     Set-Content -Path $replacements -Value 'regex:(?i)[A-Z]:\\Implementacoes\\==>..\'
     Invoke-Checked 'git filter-repo' {
-        git filter-repo --force --quiet --refs main --mailmap $mailmap --replace-text $replacements
+        & $filterRepo --force --quiet --refs main --mailmap $mailmap --replace-text $replacements
     }
 } finally { Remove-Item $mailmap, $replacements -Force }
 git merge-base --is-ancestor $upstreamBase main
