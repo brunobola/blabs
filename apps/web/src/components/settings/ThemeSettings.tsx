@@ -14,6 +14,7 @@ import { useEnvironmentThemeDefinitions } from "../../hooks/useEnvironmentTheme"
 import { readThemeHalvesRaw } from "../../hooks/useTheme";
 import { cn } from "../../lib/utils";
 import {
+  BLABS_BUILT_IN_THEMES,
   getThemeDefinition,
   singleAppearanceOf,
   getThemeModes,
@@ -56,6 +57,7 @@ import { ThemeWireframe } from "./ThemeWireframe";
 import { T, useGT } from "gt-react";
 
 const MAINTAINER_THEMES: ReadonlyArray<ThemeDefinition> = [
+  ...BLABS_BUILT_IN_THEMES,
   T3_CHAT_THEME,
   GROVE_THEME,
   OCEAN_THEME,

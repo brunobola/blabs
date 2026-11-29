@@ -122,6 +122,35 @@
               chrome: "oklch(0.225975 0.031062 293.741)",
             },
           },
+          // Fork-only: Blabs' BolaLabs themes. Dark is their base, so it comes first.
+          bolalabs: {
+            dark: {
+              background: "oklch(0.183113 0.030892 263.383)",
+              foreground: "oklch(0.928761 0.012619 255.508)",
+              accent: "oklch(0.748924 0.192551 131.563)",
+              chrome: "oklch(0.197616 0.036502 264.193)",
+            },
+            light: {
+              background: "oklch(0.984152 0.003413 247.858)",
+              foreground: "oklch(0.207682 0.039824 265.755)",
+              accent: "oklch(0.748924 0.192551 131.563)",
+              chrome: "oklch(0.96826 0.006854 247.896)",
+            },
+          },
+          "bolalabs-palette": {
+            dark: {
+              background: "oklch(0.183113 0.030892 263.383)",
+              foreground: "oklch(0.928761 0.012619 255.508)",
+              accent: "oklch(0.748924 0.192551 131.563)",
+              chrome: "oklch(0.197616 0.036502 264.193)",
+            },
+            light: {
+              background: "oklch(0.984152 0.003413 247.858)",
+              foreground: "oklch(0.207682 0.039824 265.755)",
+              accent: "oklch(0.748924 0.192551 131.563)",
+              chrome: "oklch(0.96826 0.006854 247.896)",
+            },
+          },
         };
         const BUILT_IN_THEME_MODES = Object.fromEntries(
           Object.entries(BUILT_IN_THEME_PALETTES).map(([id, palettes]) => [
@@ -248,7 +277,9 @@
             themeModes !== null;
           const theme = isKnownTheme && storedTheme ? storedTheme : "system";
           const isThemed = isKnownTheme && themeModes !== null;
-          const baseAppearance = customTheme ? customTheme.appearance : "light";
+          const baseAppearance = customTheme
+            ? customTheme.appearance
+            : (builtInModes?.[0] ?? "light");
           const systemMode = prefersDark ? "dark" : "light";
           const storedAppearanceMode = window.localStorage.getItem(
             THEME_APPEARANCE_MODE_STORAGE_KEY,
