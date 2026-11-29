@@ -65,8 +65,11 @@ logótipo nem os ícones do T3 Code. Instala-se ao lado da app oficial sem colid
   `t3code://app`, a única que o servidor oficial aceita além da de desenvolvimento.
 - **Texto da interface:** o que fala da app que se está a usar diz "Blabs". O que descreve o servidor,
   o T3 Connect ou o `t3.codes` continua a dizer "T3 Code", porque é verdade: são do original.
-- **Sem atualizações automáticas por feed.** Atualizar é correr `fork/release.ps1` (`-Sync` junta
-  primeiro o original). Sem `-Sync` compila o `main` atual.
+- **Atualizações.** Compilar e instalar é correr `fork/release.ps1` (`-Sync` junta primeiro o
+  original; sem `-Sync` compila o `main` atual). Com `updateRepository` em `fork/blabs.config.json`,
+  a build lê as atualizações das releases desse repositório público (variável
+  `BLABS_UPDATE_REPOSITORY`, em `scripts/lib/desktop-flavor.ts`). Vazio, não há feed. Nunca lê o
+  feed da app oficial.
 - **Código:** a variante liga-se com `T3CODE_DESKTOP_FLAVOR=blabs` na compilação, que fica gravado no
   `package.json` da app. O nome e a identidade estão em `apps/desktop/src/app/DesktopFlavor.ts` e
   `scripts/lib/desktop-flavor.ts` (um teste garante que coincidem). Sem a variável, tudo se comporta
@@ -82,6 +85,37 @@ Primeira vez, depois de instalar:
 
 1. Na app oficial: **Settings → Sharing & access → Authorized clients → Create link**.
 2. No Blabs: **Add environment** e colar o link ou o código.
+
+## Publicar
+
+Só quando o utilizador pedir. O repositório privado (`origin`) não muda: nunca fazer force push nele.
+
+1. Correr `pwsh -NoProfile -File fork/prepublish-check.ps1` e resolver os bloqueios.
+2. Se aparecerem e-mails pessoais, reescrever num clone novo, fora desta pasta, e enviar só para o
+   repositório novo:
+
+   ```sh
+   git clone --no-local <pasta-deste-repo> ../blabs-public
+   cd ../blabs-public
+   git filter-repo --mailmap ../mailmap.txt
+   git remote add public https://github.com/<owner>/<repo>.git
+   git push public main
+   ```
+
+   O `mailmap.txt` fica fora do repositório, uma linha por e-mail:
+   `Nome <id+login@users.noreply.github.com> <email-pessoal>`. A reescrita muda os SHAs a partir do
+   primeiro commit reescrito, por isso a partir daí as releases saem de um clone do repositório
+   público (com o remote `upstream` acrescentado), não deste.
+   O `fork/prepublish-check.ps1` também bloqueia caminhos locais: este ficheiro tem o caminho da
+   pasta de trabalho, por isso tirá-lo ou generalizá-lo antes de publicar.
+
+3. Desligar as Actions no repositório novo:
+   `gh api -X PUT repos/<owner>/<repo>/actions/permissions -F enabled=false`.
+4. Pôr `"updateRepository": "<owner>/<repo>"` em `fork/blabs.config.json`, trocar `OWNER/REPO` em
+   `.github/README.md` e `.github/README.pt.md`, e gravar o commit.
+5. `pwsh -NoProfile -File fork/release.ps1 -Sync -Publish`. Cria a release `v<versão>` com o
+   instalador, o `.blockmap` e o `latest.yml`, e as notas tiradas do `git log` desde a release
+   anterior. O commit tem de estar no `main` do repositório público.
 
 ## Contribuir para o original
 
