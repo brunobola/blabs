@@ -64,7 +64,9 @@ try {
     # Caminhos desta máquina que ficaram em commits antigos de scripts do fork.
     Set-Content -Path $replacements -Value 'regex:(?i)[A-Z]:\\Implementacoes\\==>..\\'
     Invoke-Checked 'git filter-repo' {
-        & $filterRepo --force --quiet --refs main --mailmap $mailmap --replace-text $replacements
+        # Só os commits do fork: os do original são assinados pelo GitHub, e reescrevê-los perdia a
+        # assinatura e mudava-lhes o SHA.
+        & $filterRepo --force --quiet --refs upstream/main..main --mailmap $mailmap --replace-text $replacements
     }
 } finally { Remove-Item $mailmap, $replacements -Force }
 git merge-base --is-ancestor $upstreamBase main
