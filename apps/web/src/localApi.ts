@@ -14,6 +14,7 @@ import {
   showContextMenuFallback,
 } from "./contextMenuFallback";
 import { readBrowserClientSettings, writeBrowserClientSettings } from "./clientPersistenceStorage";
+import { withForkMenuIcons } from "./fork/menuIcons";
 import { m } from "./i18n/messages";
 
 let cachedApi: LocalApi | undefined;
@@ -88,15 +89,16 @@ export function createLocalApi(): LocalApi {
         position?: { x: number; y: number },
         source?: ContextMenuSource,
       ): Promise<T | null> => {
+        const menu = withForkMenuIcons(items);
         if (window.desktopBridge && !themedContextMenus) {
-          const withIcons = drawsNativeMenuIcons() ? withNativeMenuIcons(items) : items;
+          const withIcons = drawsNativeMenuIcons() ? withNativeMenuIcons(menu) : menu;
           return window.desktopBridge.showContextMenu(
             withIcons,
             position,
             source,
           ) as Promise<T | null>;
         }
-        return showContextMenuFallback(items, position, source);
+        return showContextMenuFallback(menu, position, source);
       },
       // Unlike native menus, the DOM fallback needs dismissal when underlying state disappears.
       close: async () => {

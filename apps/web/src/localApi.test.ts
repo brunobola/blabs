@@ -24,6 +24,11 @@ vi.mock("./confirmDialog", () => ({
   requestConfirmDialog: requestConfirmDialogMock,
 }));
 
+// Reads the app branding from the bridge at import; these partial bridges have none.
+vi.mock("./fork/menuIcons", () => ({
+  withForkMenuIcons: <T>(items: T) => items,
+}));
+
 function createLocalStorageStub(): Storage {
   const values = new Map<string, string>();
   return {
