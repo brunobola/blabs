@@ -21,6 +21,7 @@ import type {
   DesktopAppActivationRequest,
   DesktopAppActivationResponse,
 } from "./desktopAppActivation.ts";
+import type { DesktopSessionManagerBridge } from "./forkSessionManager.ts";
 
 export interface ContextMenuItem<T extends string = string> {
   id: T;
@@ -1237,6 +1238,8 @@ export interface DesktopBridge {
     uninstall: () => Promise<DesktopCliCommandState>;
     addToPath: () => Promise<DesktopCliCommandState>;
   };
+  /** Fork-only: present in the Blabs desktop build alone. */
+  sessionManager?: DesktopSessionManagerBridge;
   webLinks: {
     setReady: (ready: boolean) => Promise<void>;
     onOpen: (listener: (url: string) => void) => () => void;
