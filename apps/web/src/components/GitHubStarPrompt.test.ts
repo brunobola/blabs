@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { toastManager } from "./ui/toast";
 
-const { add, update, openExternal, commands, starred, page } = vi.hoisted(() => ({
+const { add, update, openExternal, commands, starred, page, fork } = vi.hoisted(() => ({
   add: vi.fn<typeof toastManager.add>(),
   update: vi.fn<typeof toastManager.update>(),
   openExternal: vi.fn(async (_url: string) => {}),
@@ -13,6 +13,12 @@ const { add, update, openExternal, commands, starred, page } = vi.hoisted(() => 
     focused: true,
     activeElement: null as { matches: (selector: string) => boolean } | null,
     events: new EventTarget(),
+  },
+  fork: { blabs: false },
+}));
+vi.mock("../fork/blabs", () => ({
+  get isBlabsDesktop() {
+    return fork.blabs;
   },
 }));
 vi.mock("./ui/toast", () => ({ toastManager: { add, update, close: vi.fn() } }));
@@ -41,6 +47,7 @@ function setup({ sent = 0, writable = true, alreadyStarred = false } = {}) {
   page.focused = true;
   page.activeElement = null;
   page.events = new EventTarget();
+  fork.blabs = false;
   const store = new Map([["t3code:github-star-prompt:sent", String(sent)]]);
   vi.stubGlobal("document", {
     hasFocus: () => page.focused,
@@ -126,6 +133,15 @@ describe("recordPromptSent", () => {
     session = await startSession();
     for (let sent = 0; sent < 10; sent++) await session.send();
     expect(add).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
+  });
+
+  it("never asks or counts in Blabs, which would point its users at the upstream repo", async () => {
+    const store = setup({ sent: 5 });
+    fork.blabs = true;
+    await (await startSession()).send();
+    expect(add).not.toHaveBeenCalled();
+    expect(store.get("t3code:github-star-prompt:sent")).toBe("5");
     vi.unstubAllGlobals();
   });
 

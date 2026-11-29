@@ -6275,7 +6275,7 @@
   "a0fd24f965eb070b": "Could not import thread history.",
   "a506c135c2183ac3": "{count, plural, one {{count} folder} other {{count} folders}}",
   "efc48b9736a534bc": "now",
-  "edf393ff951b533a": "Welcome to T3 Code",
+  "7d7be61a342b19a0": "Welcome to {appName}",
   "3cc77f9daa7eeafd": [
     "Setting up",
     " ",
@@ -12124,7 +12124,7 @@
   "9c73aa0c2e2b4e7d": "Choose shortcut",
   "300a948f90c4d75c": "Go back",
   "2a50e229df85d553": "Go forward",
-  "8aa6404c8018ea67": "T3 Code home",
+  "d89f0b6f12fb00f2": "{appName} home",
   "8e9626aa27cb188a": "Issues",
   "9d2fc1003e82feb1": "Usage",
   "20283eb1dd6119f9": "{count, plural, one {{count} attachment} other {{count} attachments}}",
@@ -13175,5 +13175,18 @@
   "79a21371b8db96da": "Work waits for a free CPU or for the disk, so agents run slowly.",
   "116b1c9bab0c8dce": "Draw right-click menus inside the app, so themes can style them. Off uses your system's menus.",
   "d02756ef6d2a0561": "Themed menus",
-  "a1facca986a54537": "right click context menu native system icons theme style"
+  "a1facca986a54537": "right click context menu native system icons theme style",
+  "bf25b017c3f8bd5e": "Unofficial fork",
+  "c08e6240670715d0": "Blabs is an unofficial fork of T3 Code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.",
+  "2ae9bdc6761a8474": [
+    "Built on the open-source",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "T3 Code"
+    },
+    " ",
+    "by the T3 team."
+  ]
 }

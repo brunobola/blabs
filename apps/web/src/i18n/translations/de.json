@@ -6274,7 +6274,7 @@
   "a0fd24f965eb070b": "Thread-Verlauf konnte nicht importiert werden.",
   "a506c135c2183ac3": "{count, plural, one {{count} Ordner} other {{count} Ordner}}",
   "efc48b9736a534bc": "jetzt",
-  "edf393ff951b533a": "Willkommen bei T3 Code",
+  "7d7be61a342b19a0": "Willkommen bei {appName}",
   "3cc77f9daa7eeafd": [
     {
       "t": "span",
@@ -12117,7 +12117,7 @@
   "9c73aa0c2e2b4e7d": "Tastenkürzel wählen",
   "300a948f90c4d75c": "Zurück",
   "2a50e229df85d553": "Vorwärts",
-  "8aa6404c8018ea67": "T3-Code-Startseite",
+  "d89f0b6f12fb00f2": "Startseite von {appName}",
   "8e9626aa27cb188a": "Issues",
   "9d2fc1003e82feb1": "Nutzung",
   "20283eb1dd6119f9": "{count, plural, one {{count} Anhang} other {{count} Anhänge}}",
@@ -13167,5 +13167,18 @@
   "79a21371b8db96da": "Die Arbeit wartet auf eine freie CPU oder auf die Festplatte, daher laufen Agents langsam.",
   "116b1c9bab0c8dce": "Rechtsklickmenüs in der App zeichnen, damit Designs sie gestalten können. Aus verwendet die Menüs deines Systems.",
   "d02756ef6d2a0561": "Design-Menüs",
-  "a1facca986a54537": "rechtsklick kontextmenü nativ system symbole design stil right click context menu"
+  "a1facca986a54537": "rechtsklick kontextmenü nativ system symbole design stil right click context menu",
+  "bf25b017c3f8bd5e": "Inoffizieller Fork",
+  "c08e6240670715d0": "Blabs ist ein inoffizieller Fork von T3 Code. Es steht in keiner Verbindung zu T3 Tools, Inc. und wird von T3 Tools, Inc. weder unterstützt noch gepflegt.",
+  "2ae9bdc6761a8474": [
+    "Basiert auf dem Open-Source-Projekt",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "T3 Code"
+    },
+    " ",
+    "des T3-Teams."
+  ]
 }

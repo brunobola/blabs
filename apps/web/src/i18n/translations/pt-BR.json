@@ -6273,7 +6273,7 @@
   "a0fd24f965eb070b": "Não foi possível importar o histórico de threads.",
   "a506c135c2183ac3": "{count, plural, one {{count} pasta} other {{count} pastas}}",
   "efc48b9736a534bc": "agora",
-  "edf393ff951b533a": "Boas-vindas ao T3 Code",
+  "7d7be61a342b19a0": "Boas-vindas ao {appName}",
   "3cc77f9daa7eeafd": [
     "Configurando",
     " ",
@@ -12115,7 +12115,7 @@
   "9c73aa0c2e2b4e7d": "Escolher atalho",
   "300a948f90c4d75c": "Voltar",
   "2a50e229df85d553": "Avançar",
-  "8aa6404c8018ea67": "Início do T3 Code",
+  "d89f0b6f12fb00f2": "Início do {appName}",
   "8e9626aa27cb188a": "Issues",
   "9d2fc1003e82feb1": "Uso",
   "20283eb1dd6119f9": "{count, plural, one {{count} anexo} other {{count} anexos}}",
@@ -13167,5 +13167,18 @@
   "79a21371b8db96da": "O trabalho espera por uma CPU livre ou pelo disco, então os agentes ficam lentos.",
   "116b1c9bab0c8dce": "Desenha os menus do clique direito dentro do app, para que os temas possam estilizá-los. Desativado usa os menus do sistema.",
   "d02756ef6d2a0561": "Menus com tema",
-  "a1facca986a54537": "clique direito menu de contexto nativo sistema ícones tema estilo right click context menu"
+  "a1facca986a54537": "clique direito menu de contexto nativo sistema ícones tema estilo right click context menu",
+  "bf25b017c3f8bd5e": "Fork não oficial",
+  "c08e6240670715d0": "O Blabs é um fork não oficial do T3 Code. Ele não é afiliado à T3 Tools, Inc., nem endossado ou mantido por ela.",
+  "2ae9bdc6761a8474": [
+    "Baseado no projeto de código aberto",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "T3 Code"
+    },
+    " ",
+    "da equipe do T3."
+  ]
 }
