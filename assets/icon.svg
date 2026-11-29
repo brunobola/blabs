@@ -1,4 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0d9488"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="600" fill="#ffffff">T</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Blabs app icon: a lime "b" under a ball, on night navy. fork/brand/generate-icons.mjs renders it. -->
+  <defs>
+    <linearGradient id="blabs-tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17243B"/>
+      <stop offset="1" stop-color="#0B1220"/>
+    </linearGradient>
+    <linearGradient id="blabs-lime" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9AD845"/>
+      <stop offset="1" stop-color="#76BB22"/>
+    </linearGradient>
+    <linearGradient id="blabs-ball" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F5F8FC"/>
+      <stop offset="1" stop-color="#D3DCE8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="230" fill="url(#blabs-tile)"/>
+  <rect x="4" y="4" width="1016" height="1016" rx="226" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="8"/>
+  <g id="blabs-mark">
+    <g fill="url(#blabs-lime)">
+      <path d="M286 360H422V620H286Z"/>
+      <path fill-rule="evenodd" d="M286 620a226 226 0 1 0 452 0a226 226 0 1 0 -452 0ZM422 620a90 90 0 1 0 180 0a90 90 0 1 0 -180 0Z"/>
+    </g>
+    <circle cx="354" cy="236" r="68" fill="url(#blabs-ball)"/>
+  </g>
 </svg>
