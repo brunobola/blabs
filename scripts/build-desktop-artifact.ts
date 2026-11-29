@@ -30,7 +30,11 @@ import {
   updateReleasePackageVersions,
 } from "./update-release-package-versions.ts";
 import { applyWebBrandAssets } from "./apply-web-brand-assets.ts";
-import { DESKTOP_FLAVOR_ENV, resolveDesktopBuildFlavor } from "./lib/desktop-flavor.ts";
+import {
+  DESKTOP_FLAVOR_ENV,
+  resolveDesktopBuildFlavor,
+  resolveFlavorPublishConfig,
+} from "./lib/desktop-flavor.ts";
 import { applyFlavorWebBrandAssets, resolveFlavorIconAssets } from "./lib/fork-brand-assets.ts";
 import {
   BRAND_ASSET_PATHS,
@@ -2882,6 +2886,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       ];
     }
   }
+  if (flavor !== undefined) buildConfig.publish = yield* resolveFlavorPublishConfig();
 
   if (platform === "mac") {
     const path = yield* Path.Path;

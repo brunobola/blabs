@@ -45,6 +45,62 @@ it.layer(NodeServices.layer)("build-desktop-artifact flavor", (it) => {
     }),
   );
 
+  it.effect("ignores the official update repository variables", () =>
+    Effect.gen(function* () {
+      const labs = yield* windowsConfig({
+        GITHUB_REPOSITORY: "pingdotgg/t3code",
+        T3CODE_DESKTOP_UPDATE_REPOSITORY: "pingdotgg/t3code",
+        T3CODE_DESKTOP_FLAVOR: "blabs",
+        BLABS_UPDATE_REPOSITORY: " ",
+      });
+
+      assert.isNull(labs.publish);
+    }),
+  );
+
+  it.effect("updates from its own GitHub releases when a repository is set", () =>
+    Effect.gen(function* () {
+      const labs = yield* windowsConfig({
+        GITHUB_REPOSITORY: "pingdotgg/t3code",
+        T3CODE_DESKTOP_UPDATE_REPOSITORY: "pingdotgg/t3code",
+        T3CODE_DESKTOP_FLAVOR: "blabs",
+        BLABS_UPDATE_REPOSITORY: "bolalabs/blabs",
+      });
+
+      assert.deepStrictEqual(labs.publish, [
+        {
+          provider: "github",
+          owner: "bolalabs",
+          repo: "blabs",
+          releaseType: "release",
+          channel: "latest",
+        },
+      ]);
+      // Unsigned: no publisher name, so electron-updater checks the installer's sha512 only.
+      assert.notProperty(labs.win, "signtoolOptions");
+      assert.notProperty(labs.win, "azureSignOptions");
+    }),
+  );
+
+  it.effect("rejects an update repository that is not owner/repo", () =>
+    Effect.gen(function* () {
+      const error = yield* windowsConfig({
+        T3CODE_DESKTOP_FLAVOR: "blabs",
+        BLABS_UPDATE_REPOSITORY: "https://github.com/bolalabs/blabs",
+      }).pipe(Effect.flip);
+
+      assert.strictEqual(error._tag, "InvalidFlavorUpdateRepositoryError");
+    }),
+  );
+
+  it.effect("never lets the official build read the Blabs repository", () =>
+    Effect.gen(function* () {
+      const official = yield* windowsConfig({ BLABS_UPDATE_REPOSITORY: "bolalabs/blabs" });
+
+      assert.isNull(official.publish);
+    }),
+  );
+
   it.effect("matches the runtime flavor the app reads", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;

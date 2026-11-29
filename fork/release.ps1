@@ -4,18 +4,25 @@
 #
 #   pwsh -NoProfile -File fork/release.ps1          # verifica, compila e instala o main atual
 #   pwsh -NoProfile -File fork/release.ps1 -Sync    # junta primeiro o original (upstream/main)
+#   pwsh -NoProfile -File fork/release.ps1 -Publish # também cria a release no GitHub do Blabs
 #
 # Opções: -SkipChecks (não corre check:changed), -NoInstall (só compila).
+#
+# Atualizações automáticas: com "updateRepository" (owner/repo) em fork/blabs.config.json, a
+# compilação lê as atualizações das releases desse repositório público, e -Publish cria lá a
+# release (instalador, .blockmap e latest.yml). Vazio: sem feed, como até aqui.
 [CmdletBinding()]
 param(
     [switch]$Sync,
     [switch]$SkipChecks,
-    [switch]$NoInstall
+    [switch]$NoInstall,
+    [switch]$Publish
 )
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
 $vp = Join-Path $PSScriptRoot 'vp.ps1'
+$configPath = Join-Path $PSScriptRoot 'blabs.config.json'
 $outputDir = Join-Path $root 'release\blabs'
 $installDir = Join-Path $env:LOCALAPPDATA 'Programs\blabs'
 $blabsExe = Join-Path $installDir 'Blabs.exe'
@@ -27,11 +34,78 @@ function Invoke-Checked([string]$what, [scriptblock]$command) {
     if ($LASTEXITCODE -ne 0) { throw "$what falhou (código $LASTEXITCODE)." }
 }
 
+function Get-PublishRemote([string]$repository) {
+    foreach ($name in git remote) {
+        $url = (git remote get-url $name).Trim()
+        if ($url -match "github\.com[:/]$([regex]::Escape($repository))(\.git)?/?$") { return $name }
+    }
+    return $null
+}
+
+# Notas da release: os commits próprios do fork desde a release anterior. Os merges do original
+# resumem-se a uma linha, sem listar o que trouxeram.
+function New-ReleaseNotes([string]$previousTag) {
+    $lines = [System.Collections.Generic.List[string]]::new()
+    if ($previousTag) {
+        $range = "$previousTag..HEAD"
+        $lines.Add("Changes since $previousTag.")
+    } else {
+        $range = 'HEAD'
+        $base = (git merge-base HEAD upstream/main).Trim().Substring(0, 10)
+        $lines.Add("First Blabs release, based on T3 Code $base.")
+    }
+    $lines.Add('')
+    if ($previousTag) {
+        foreach ($merge in git log --merges --format='%P' $range) {
+            $upstreamParent = ($merge -split ' ')[1]
+            git merge-base --is-ancestor $upstreamParent upstream/main
+            if ($LASTEXITCODE -eq 0) {
+                $lines.Add("- Synced with T3 Code $($upstreamParent.Substring(0, 10))")
+            }
+        }
+    }
+    foreach ($commit in git log --no-merges --format='- %s (%h)' $range --not upstream/main) {
+        $lines.Add($commit)
+    }
+    $lines.Add('')
+    $lines.Add('Blabs is an unofficial fork of T3 Code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.')
+    return $lines -join "`n"
+}
+
 Set-Location $root
 
 $branch = (git rev-parse --abbrev-ref HEAD).Trim()
 if ($branch -ne 'main') { throw "A release sai do main. Ramo atual: $branch." }
 if (git status --porcelain) { throw 'Há alterações por gravar. Grava-as ou guarda-as antes da release.' }
+
+$updateRepository = ''
+if (Test-Path $configPath) {
+    $updateRepository = "$((Get-Content -Raw $configPath | ConvertFrom-Json).updateRepository)".Trim()
+}
+if ($updateRepository -and $updateRepository -notmatch '^[\w.-]+/[\w.-]+$') {
+    throw "updateRepository em fork/blabs.config.json tem de ser owner/repo (está: $updateRepository)."
+}
+if ($Publish) {
+    if (-not $updateRepository) {
+        throw @'
+-Publish precisa do repositório público do Blabs. Falta "updateRepository" em fork/blabs.config.json.
+  1. Cria o repositório público (ver "Publicar" em .claude/rules/fork.md).
+  2. Escreve-o no ficheiro, por exemplo { "updateRepository": "owner/blabs" }, e grava o commit.
+  3. Corre de novo: pwsh -NoProfile -File fork/release.ps1 -Sync -Publish
+'@
+    }
+    if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'Falta o GitHub CLI (gh).' }
+    Invoke-Checked 'gh auth status' { gh auth status --hostname github.com *> $null }
+    $visibility = (gh repo view $updateRepository --json visibility --jq .visibility)
+    if ($LASTEXITCODE -ne 0) { throw "Não encontrei o repositório $updateRepository no GitHub." }
+    if ("$visibility".Trim() -ne 'PUBLIC') {
+        Write-Warning "$updateRepository não é público: as instalações não conseguem ler as atualizações sem token."
+    }
+    $publishRemote = Get-PublishRemote $updateRepository
+    if (-not $publishRemote) {
+        throw "Nenhum remote aponta para $updateRepository. Junta-o: git remote add public https://github.com/$updateRepository.git"
+    }
+}
 
 if ($Sync) {
     Write-Step 'A juntar o original (upstream/main)'
@@ -60,6 +134,16 @@ if ($Sync -and ((git rev-list --count origin/main..main).Trim() -ne '0')) {
     Invoke-Checked 'git push' { git push origin main }
 }
 
+# A release aponta para o commit compilado, que tem de existir no repositório público.
+if ($Publish) {
+    Invoke-Checked "git fetch $publishRemote" { git fetch --quiet --tags $publishRemote }
+    $commitFull = (git rev-parse HEAD).Trim()
+    git merge-base --is-ancestor $commitFull "$publishRemote/main"
+    if ($LASTEXITCODE -ne 0) {
+        throw "O main ainda não está em $publishRemote. Envia-o primeiro: git push $publishRemote main"
+    }
+}
+
 # O monitor de recursos é Rust. Sem Rust e Visual Studio Build Tools, usa o da app oficial, compilado
 # do mesmo código. O Blabs só o usa se o "Local environment" for ligado nela.
 $env:T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR = $null
@@ -78,9 +162,10 @@ $version = "$desktopVersion-blabs.$(Get-Date -Format yyyyMMddHHmm)"
 $commit = (git rev-parse --short=12 HEAD).Trim()
 Write-Step "A compilar o Blabs $version ($commit)"
 
-# Sem repositório de atualizações: o Blabs nunca lê o feed da app oficial.
+# O Blabs nunca lê o feed da app oficial: só o do seu repositório, quando há um configurado.
 $env:GITHUB_REPOSITORY = $null
 $env:T3CODE_DESKTOP_UPDATE_REPOSITORY = $null
+$env:BLABS_UPDATE_REPOSITORY = $updateRepository
 $env:T3CODE_DESKTOP_FLAVOR = 'blabs'
 # As builds oficiais do Windows não trazem a cache de arranque do servidor (são compiladas fora do
 # Windows). Gerada aqui, ultrapassa o limite de ficheiros que a validação do instalador aceita.
@@ -92,6 +177,7 @@ try {
     }
 } finally {
     $env:T3CODE_DESKTOP_FLAVOR = $null
+    $env:BLABS_UPDATE_REPOSITORY = $null
     $env:T3CODE_DESKTOP_UNTRUSTED_BUNDLE = $null
     $env:T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR = $null
 }
@@ -107,21 +193,47 @@ Get-ChildItem $outputDir -Filter 'Blabs-*' |
     Select-Object -Skip 3 |
     ForEach-Object { $_.Group | Remove-Item -Force }
 
-if ($NoInstall) { return }
+if (-not $NoInstall) {
+    Write-Step 'A instalar (a app oficial não é tocada)'
+    $process = Start-Process -FilePath $installer -ArgumentList '/S' -PassThru -Wait
+    if ($process.ExitCode -ne 0) { throw "O instalador terminou com o código $($process.ExitCode)." }
 
-Write-Step 'A instalar (a app oficial não é tocada)'
-$process = Start-Process -FilePath $installer -ArgumentList '/S' -PassThru -Wait
-if ($process.ExitCode -ne 0) { throw "O instalador terminou com o código $($process.ExitCode)." }
-
-$installed = Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall |
-    ForEach-Object { Get-ItemProperty $_.PSPath } |
-    Where-Object { $_.DisplayName -like 'Blabs *' } |
-    Select-Object -First 1
-if (-not $installed -or $installed.DisplayVersion -ne $version) {
-    throw "A versão instalada não é $version (encontrei: $($installed.DisplayVersion))."
+    $installed = Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall |
+        ForEach-Object { Get-ItemProperty $_.PSPath } |
+        Where-Object { $_.DisplayName -like 'Blabs *' } |
+        Select-Object -First 1
+    if (-not $installed -or $installed.DisplayVersion -ne $version) {
+        throw "A versão instalada não é $version (encontrei: $($installed.DisplayVersion))."
+    }
+    Write-Host "Blabs $version instalado em $installDir." -ForegroundColor Green
 }
-Write-Host "Blabs $version instalado em $installDir." -ForegroundColor Green
 
-if (-not (Get-Process -Name 'Blabs' -ErrorAction SilentlyContinue)) {
+if ($Publish) {
+    Write-Step "A publicar a release v$version em $updateRepository"
+    $blockmap = "$installer.blockmap"
+    $latestYml = Join-Path $outputDir 'latest.yml'
+    foreach ($file in @($blockmap, $latestYml)) {
+        if (-not (Test-Path $file)) { throw "Não encontrei $file. A compilação tinha o feed configurado?" }
+    }
+    if ((Get-Content -Raw $latestYml) -notmatch "(?m)^version: $([regex]::Escape($version))\s*$") {
+        throw "O latest.yml não é da versão $version."
+    }
+
+    $previousTag = "$(gh release view --repo $updateRepository --json tagName --jq .tagName 2>$null)".Trim()
+    if ($LASTEXITCODE -ne 0) { $previousTag = '' }
+    $notesFile = Join-Path $outputDir "notes-$version.md"
+    New-ReleaseNotes $previousTag | Set-Content -Encoding utf8 $notesFile
+    try {
+        Invoke-Checked 'gh release create' {
+            gh release create "v$version" $installer $blockmap $latestYml --repo $updateRepository `
+                --target $commitFull --title "Blabs $version" --notes-file $notesFile --latest
+        }
+    } finally {
+        Remove-Item -Force $notesFile -ErrorAction SilentlyContinue
+    }
+    Write-Host "Release publicada: https://github.com/$updateRepository/releases/tag/v$version" -ForegroundColor Green
+}
+
+if (-not $NoInstall -and -not (Get-Process -Name 'Blabs' -ErrorAction SilentlyContinue)) {
     Start-Process -FilePath $blabsExe
 }
