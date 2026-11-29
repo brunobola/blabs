@@ -2886,7 +2886,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       ];
     }
   }
-  if (flavor !== undefined) buildConfig.publish = yield* resolveFlavorPublishConfig();
+  if (flavor !== undefined) buildConfig.publish = yield* resolveFlavorPublishConfig(signed);
 
   if (platform === "mac") {
     const path = yield* Path.Path;

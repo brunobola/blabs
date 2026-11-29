@@ -86,7 +86,15 @@ const setup = (input: {
         extendEnv: options.extendEnv,
       };
       spawned.push(entry);
-      const result = input.run?.(entry) ?? { stdout: "", exitCode: 0 };
+      // The official server (pid 4242 in runtimeJson) owns the origin's port.
+      const listener = entry.command.endsWith("netstat.exe")
+        ? {
+            stdout: `  TCP    0.0.0.0:${new URL(ORIGIN).port}    0.0.0.0:0    LISTENING    4242
+`,
+            exitCode: 0,
+          }
+        : undefined;
+      const result = listener ?? input.run?.(entry) ?? { stdout: "", exitCode: 0 };
       return handle(result.stdout, result.exitCode);
     }),
   );
@@ -289,7 +297,7 @@ it.effect("issues a pairing credential with the official CLI against ~/.t3", () 
       credential: "SECRET-TOKEN",
       environmentId: ENVIRONMENT_ID,
     });
-    const [cli] = pairing.spawned;
+    const cli = pairing.spawned.find((entry) => !entry.command.endsWith("netstat.exe"));
     expect(cli?.command).toBe(officialExe);
     expect(cli?.args).toEqual([
       "/apps/official/bin.mjs",
@@ -363,5 +371,25 @@ it.effect("stops waiting for the official app after a bounded time", () =>
     expect(yield* Fiber.join(fiber)).toEqual({ state: "not-running" });
     const polls = neverStarts.spawned.filter((entry) => entry.args.includes("/s")).length;
     expect(polls).toBe(1);
+  }),
+);
+
+it.effect("trusts the runtime file only when its pid listens on its port", () =>
+  Effect.sync(() => {
+    const netstat = [
+      "",
+      "Active Connections",
+      "",
+      "  Proto  Local Address          Foreign Address        State           PID",
+      "  TCP    0.0.0.0:3773           0.0.0.0:0              LISTENING       133032",
+      "  TCP    127.0.0.1:3774         0.0.0.0:0              LISTENING       999",
+      "  TCP    127.0.0.1:50000        127.0.0.1:3773         ESTABLISHED     4242",
+      "  TCP    [::]:3773              [::]:0                 LISTENING       133032",
+    ].join("\r\n");
+    expect(OfficialApp.listenerBelongsToPid(netstat, 3773, 133032)).toBe(true);
+    expect(OfficialApp.listenerBelongsToPid(netstat, 3773, 999)).toBe(false);
+    expect(OfficialApp.listenerBelongsToPid(netstat, 3774, 133032)).toBe(false);
+    expect(OfficialApp.listenerBelongsToPid(netstat, 37730, 133032)).toBe(false);
+    expect(OfficialApp.listenerBelongsToPid(netstat, 50000, 4242)).toBe(false);
   }),
 );

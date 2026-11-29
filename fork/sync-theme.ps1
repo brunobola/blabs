@@ -5,10 +5,11 @@
 # sempre o mesmo para a mesma versão do tema.
 #
 #   pwsh -NoProfile -File fork/sync-theme.ps1
-#   pwsh -NoProfile -File fork/sync-theme.ps1 -Source D:\outro\t3-code-labs
+#   pwsh -NoProfile -File fork/sync-theme.ps1 -Source <pasta do projeto do tema>
 [CmdletBinding()]
 param(
-    [string]$Source = '..\t3-code-labs'
+    # Por omissão, o projeto do tema ao lado deste repositório.
+    [string]$Source = (Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 't3-code-labs')
 )
 $ErrorActionPreference = 'Stop'
 

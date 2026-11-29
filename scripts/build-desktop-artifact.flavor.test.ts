@@ -65,6 +65,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact flavor", (it) => {
         T3CODE_DESKTOP_UPDATE_REPOSITORY: "pingdotgg/t3code",
         T3CODE_DESKTOP_FLAVOR: "blabs",
         BLABS_UPDATE_REPOSITORY: "bolalabs/blabs",
+        BLABS_ALLOW_UNSIGNED_UPDATES: "true",
       });
 
       assert.deepStrictEqual(labs.publish, [
@@ -79,6 +80,17 @@ it.layer(NodeServices.layer)("build-desktop-artifact flavor", (it) => {
       // Unsigned: no publisher name, so electron-updater checks the installer's sha512 only.
       assert.notProperty(labs.win, "signtoolOptions");
       assert.notProperty(labs.win, "azureSignOptions");
+    }),
+  );
+
+  it.effect("refuses an unsigned update feed unless it is accepted on purpose", () =>
+    Effect.gen(function* () {
+      const error = yield* windowsConfig({
+        T3CODE_DESKTOP_FLAVOR: "blabs",
+        BLABS_UPDATE_REPOSITORY: "bolalabs/blabs",
+      }).pipe(Effect.flip);
+
+      assert.strictEqual(error._tag, "UnsignedFlavorUpdatesError");
     }),
   );
 

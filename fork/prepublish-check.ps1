@@ -85,12 +85,31 @@ foreach ($line in git log --format= -p --no-color --no-ext-diff --unified=0 $ran
         $addedLines.Add([pscustomobject]@{ File = $currentFile; Text = $line.Substring(1) })
     }
 }
+# O git log -p não mostra o que os merges mudam (resoluções de conflitos). O diff líquido do fork
+# contra o original apanha-o, incluindo o que os merges acrescentaram.
+$currentFile = $null
+foreach ($line in git diff --no-color --no-ext-diff --unified=0 "$Upstream...$Ref") {
+    if ($line -match '^\+\+\+ b/(.+)$') { $currentFile = $Matches[1]; continue }
+    if ($line.StartsWith('+') -and -not $line.StartsWith('+++') -and $currentFile -ne $self) {
+        $addedLines.Add([pscustomobject]@{ File = $currentFile; Text = $line.Substring(1) })
+    }
+}
+# Ficheiros binários não têm linhas para analisar: só passam os do próprio fork (ícones da marca).
+$binaryAllowed = '^assets/fork/'
+foreach ($line in git diff --numstat "$Upstream...$Ref") {
+    $parts = $line -split "`t", 3
+    if ($parts.Count -eq 3 -and $parts[0] -eq '-' -and $parts[2] -notmatch $binaryAllowed) {
+        Write-Blocker "Ficheiro binário que não consigo analisar: $($parts[2]). Confirmar à mão ou tirá-lo."
+    }
+}
 $secretHits = @($addedLines | Where-Object { $_.Text -match $secretContent } | ForEach-Object File | Sort-Object -Unique)
 foreach ($file in $secretHits) { Write-Blocker "Possível segredo numa linha acrescentada pelo fork em $file (ver com git log -p $range -- $file)." }
 if ($badNames.Count -eq 0 -and $secretHits.Count -eq 0) { Write-Ok 'Nenhum segredo encontrado nos commits do fork.' }
 
 Write-Section 'Caminhos locais'
-$localPath = '(?i)\b[A-Z]:\\(\\)?Implementacoes\b|\b[A-Z]:\\(\\)?Users\\(\\)?[^\\\s]+'
+# Só caminhos desta máquina: a pasta de trabalho e o perfil real (os testes usam utilizadores inventados).
+$profileName = [regex]::Escape($env:USERNAME)
+$localPath = '(?i)\b[A-Z]:\\(\\)?Implementacoes\b|\b[A-Z]:\\(\\)?Users\\(\\)?' + $profileName + '\b'
 $changed = @(git diff --name-only --diff-filter=AMR "$Upstream...$Ref" | Where-Object { $_ -and $_ -ne $self })
 $currentHits = @()
 foreach ($file in $changed) {

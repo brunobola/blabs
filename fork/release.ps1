@@ -79,8 +79,11 @@ if ($branch -ne 'main') { throw "A release sai do main. Ramo atual: $branch." }
 if (git status --porcelain) { throw 'Há alterações por gravar. Grava-as ou guarda-as antes da release.' }
 
 $updateRepository = ''
+$allowUnsignedUpdates = $false
 if (Test-Path $configPath) {
-    $updateRepository = "$((Get-Content -Raw $configPath | ConvertFrom-Json).updateRepository)".Trim()
+    $blabsConfig = Get-Content -Raw $configPath | ConvertFrom-Json
+    $updateRepository = "$($blabsConfig.updateRepository)".Trim()
+    $allowUnsignedUpdates = $blabsConfig.allowUnsignedUpdates -eq $true
 }
 if ($updateRepository -and $updateRepository -notmatch '^[\w.-]+/[\w.-]+$') {
     throw "updateRepository em fork/blabs.config.json tem de ser owner/repo (está: $updateRepository)."
@@ -166,6 +169,9 @@ Write-Step "A compilar o Blabs $version ($commit)"
 $env:GITHUB_REPOSITORY = $null
 $env:T3CODE_DESKTOP_UPDATE_REPOSITORY = $null
 $env:BLABS_UPDATE_REPOSITORY = $updateRepository
+# Sem assinatura de código, quem publicar releases nesse repositório instala código em todas as
+# máquinas. Só com "allowUnsignedUpdates": true em fork/blabs.config.json, decidido de propósito.
+$env:BLABS_ALLOW_UNSIGNED_UPDATES = if ($allowUnsignedUpdates) { 'true' } else { $null }
 $env:T3CODE_DESKTOP_FLAVOR = 'blabs'
 # As builds oficiais do Windows não trazem a cache de arranque do servidor (são compiladas fora do
 # Windows). Gerada aqui, ultrapassa o limite de ficheiros que a validação do instalador aceita.
@@ -178,6 +184,7 @@ try {
 } finally {
     $env:T3CODE_DESKTOP_FLAVOR = $null
     $env:BLABS_UPDATE_REPOSITORY = $null
+    $env:BLABS_ALLOW_UNSIGNED_UPDATES = $null
     $env:T3CODE_DESKTOP_UNTRUSTED_BUNDLE = $null
     $env:T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR = $null
 }
@@ -221,6 +228,12 @@ if ($Publish) {
 
     $previousTag = "$(gh release view --repo $updateRepository --json tagName --jq .tagName 2>$null)".Trim()
     if ($LASTEXITCODE -ne 0) { $previousTag = '' }
+    # A tag vem do GitHub: só uma tag de release do Blabs que exista aqui entra nos comandos git.
+    if ($previousTag -and ($previousTag -notmatch '^v[0-9A-Za-z.+-]+$' -or
+            -not (git rev-parse --verify --quiet "refs/tags/$previousTag^{commit}"))) {
+        Write-Warning "Ignorei a tag anterior '$previousTag': não é uma tag de release válida neste clone."
+        $previousTag = ''
+    }
     $notesFile = Join-Path $outputDir "notes-$version.md"
     New-ReleaseNotes $previousTag | Set-Content -Encoding utf8 $notesFile
     try {

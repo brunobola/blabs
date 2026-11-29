@@ -1,3 +1,4 @@
 {
-  "updateRepository": ""
+  "updateRepository": "",
+  "allowUnsignedUpdates": false
 }

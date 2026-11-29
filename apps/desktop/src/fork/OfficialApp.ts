@@ -180,6 +180,18 @@ export class OfficialApp extends Context.Service<
   }
 >()("@t3tools/desktop/fork/OfficialApp") {}
 
+/**
+ * True when `netstat -ano -p TCP` shows `pid` listening on `port`. server-runtime.json is a plain
+ * file, so this keeps a stale or forged one from sending the pairing code to another process.
+ */
+export const listenerBelongsToPid = (netstat: string, port: number, pid: number): boolean =>
+  netstat.split(/\r?\n/).some((line) => {
+    const columns = line.trim().split(/\s+/);
+    if (columns.length < 5 || columns[0] !== "TCP" || columns[3] !== "LISTENING") return false;
+    const local = columns[1] ?? "";
+    return local.endsWith(`:${port}`) && Number(columns[4]) === pid;
+  });
+
 /** Signal 0 only probes existence; EPERM still means alive. */
 const isProcessAliveDefault = (pid: number): boolean => {
   if (!Number.isInteger(pid) || pid <= 0) return false;
@@ -226,6 +238,21 @@ export const make = Effect.fn("OfficialApp.make")(function* (options?: {
       }),
     );
 
+  const listensOnOrigin = (origin: string, pid: number) => {
+    const root = env.SystemRoot ?? env.WINDIR;
+    const port = Number(new URL(origin).port);
+    return runCollect({
+      command: root ? `${root}\\System32\\netstat.exe` : "netstat.exe",
+      args: ["-ano", "-p", "TCP"],
+      env: sanitizeChildEnv(env),
+    }).pipe(
+      Effect.map(
+        (result) => result.exitCode === 0 && listenerBelongsToPid(result.stdout, port, pid),
+      ),
+      Effect.orElseSucceed(() => false),
+    );
+  };
+
   const readRunning = Effect.gen(function* () {
     const raw = yield* fs.readFileString(runtimePath).pipe(Effect.option);
     if (Option.isNone(raw)) return Option.none();
@@ -233,6 +260,7 @@ export const make = Effect.fn("OfficialApp.make")(function* (options?: {
     if (Option.isNone(state)) return Option.none();
     const origin = loopbackOrigin(state.value.origin);
     if (Option.isNone(origin) || !isProcessAlive(state.value.pid)) return Option.none();
+    if (windows && !(yield* listensOnOrigin(origin.value, state.value.pid))) return Option.none();
     const descriptor = yield* httpClient
       .get(`${origin.value}/.well-known/t3/environment`)
       .pipe(
