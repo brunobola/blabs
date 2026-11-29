@@ -13165,9 +13165,6 @@
   "81aafe06d7fede9a": "Onde o T3 Code guarda seus dados e worktrees",
   "9429f8ff8866edac": "CPU",
   "79a21371b8db96da": "O trabalho espera por uma CPU livre ou pelo disco, então os agentes ficam lentos.",
-  "116b1c9bab0c8dce": "Desenha os menus do clique direito dentro do app, para que os temas possam estilizá-los. Desativado usa os menus do sistema.",
-  "d02756ef6d2a0561": "Menus com tema",
-  "a1facca986a54537": "clique direito menu de contexto nativo sistema ícones tema estilo right click context menu",
   "bf25b017c3f8bd5e": "Fork não oficial",
   "c08e6240670715d0": "O Blabs é um fork não oficial do T3 Code. Ele não é afiliado à T3 Tools, Inc., nem endossado ou mantido por ela.",
   "2ae9bdc6761a8474": [
@@ -13180,5 +13177,10 @@
     },
     " ",
     "da equipe do T3."
-  ]
+  ],
+  "9a2f0d44d8dff5d2": "Nativo",
+  "419f3180d700e395": "No app",
+  "ecb4fa3382a86f03": "Como os menus do clique direito aparecem. Nativo usa os menus do seu sistema, com ícones. No app desenha os menus dentro do app, para que sigam o seu tema.",
+  "c46c83e4644c3a44": "Estilo dos menus",
+  "aa43c3de2fd5b34c": "clique direito menu de contexto nativo sistema no app tema ícones estilo right click context menu native in-app themed"
 }

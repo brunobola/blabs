@@ -13165,9 +13165,6 @@
   "81aafe06d7fede9a": "Wo T3 Code seine Daten und Worktrees speichert",
   "9429f8ff8866edac": "CPU",
   "79a21371b8db96da": "Die Arbeit wartet auf eine freie CPU oder auf die Festplatte, daher laufen Agents langsam.",
-  "116b1c9bab0c8dce": "Rechtsklickmenüs in der App zeichnen, damit Designs sie gestalten können. Aus verwendet die Menüs deines Systems.",
-  "d02756ef6d2a0561": "Design-Menüs",
-  "a1facca986a54537": "rechtsklick kontextmenü nativ system symbole design stil right click context menu",
   "bf25b017c3f8bd5e": "Inoffizieller Fork",
   "c08e6240670715d0": "Blabs ist ein inoffizieller Fork von T3 Code. Es steht in keiner Verbindung zu T3 Tools, Inc. und wird von T3 Tools, Inc. weder unterstützt noch gepflegt.",
   "2ae9bdc6761a8474": [
@@ -13180,5 +13177,10 @@
     },
     " ",
     "des T3-Teams."
-  ]
+  ],
+  "9a2f0d44d8dff5d2": "Nativ",
+  "419f3180d700e395": "In der App",
+  "ecb4fa3382a86f03": "Wie Rechtsklickmenüs aussehen. Nativ nutzt die Menüs deines Systems, mit Symbolen. In der App werden sie in der App gezeichnet und folgen deinem Design.",
+  "c46c83e4644c3a44": "Menüstil",
+  "aa43c3de2fd5b34c": "rechtsklick kontextmenü nativ system in der app design symbole stil right click context menu native in-app themed"
 }

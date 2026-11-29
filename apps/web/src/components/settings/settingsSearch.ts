@@ -518,10 +518,10 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("beta folders project tree classic sidebar")],
   },
   {
-    id: "themed-context-menus",
-    title: msg("Themed menus"),
+    id: "menu-style",
+    title: msg("Menu style"),
     to: "/settings/labs",
-    searchTerms: [msg("right click context menu native system icons theme style")],
+    searchTerms: [msg("right click context menu native system in-app themed icons theme style")],
     desktopOnly: true,
   },
   {
