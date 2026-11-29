@@ -94,6 +94,7 @@ import {
   addCliCommandToPath,
 } from "./methods/cliCommand.ts";
 import { installSessionManagerIpc } from "../fork/sessionManagerIpc.ts";
+import { installOfficialAppIpc } from "../fork/officialAppIpc.ts";
 
 export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers")(function* () {
   const ipc = yield* DesktopIpc.DesktopIpc;
@@ -186,6 +187,7 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(uninstallCliCommand);
   yield* ipc.handle(addCliCommandToPath);
   yield* installSessionManagerIpc();
+  yield* installOfficialAppIpc();
   for (const previewMethod of PreviewIpc.methods) {
     // Explicit types preserve the error/service union of these heterogeneous preview methods.
     yield* ipc.handle<

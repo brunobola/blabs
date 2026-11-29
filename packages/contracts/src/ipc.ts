@@ -15,6 +15,7 @@ import { AdvertisedEndpoint } from "./remoteAccess.ts";
 import { ExecutionEnvironmentDescriptor } from "./environment.ts";
 import { type ClientSettings, type QuitConfirmationMode, SnapShotShortcut } from "./settings.ts";
 import type { EditorId } from "./editor.ts";
+import type { DesktopOfficialAppBridge } from "./forkOfficialApp.ts";
 import { KeybindingShortcut, type PreviewForwardedShortcut } from "./keybindings.ts";
 
 import type {
@@ -1240,6 +1241,8 @@ export interface DesktopBridge {
   };
   /** Fork-only: present in the Blabs desktop build alone. */
   sessionManager?: DesktopSessionManagerBridge;
+  /** Fork-only: present only in the Blabs desktop app. */
+  officialApp?: DesktopOfficialAppBridge;
   webLinks: {
     setReady: (ready: boolean) => Promise<void>;
     onOpen: (listener: (url: string) => void) => () => void;

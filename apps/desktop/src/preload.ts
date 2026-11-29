@@ -14,6 +14,7 @@ import { contextBridge, ipcRenderer, webFrame, webUtils } from "electron";
 import * as IpcChannels from "./ipc/channels.ts";
 import { mergeLegacyLocalStorage } from "./legacyLocalStorageMerge.ts";
 import { sessionManagerBridge } from "./fork/sessionManagerPreload.ts";
+import { forkOfficialAppBridge } from "./fork/officialAppPreload.ts";
 
 const SNAP_SHOT_EVENT_TYPES = new Set([
   "requested",
@@ -348,6 +349,7 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     addToPath: () => ipcRenderer.invoke(IpcChannels.CLI_COMMAND_ADD_TO_PATH_CHANNEL),
   },
   ...sessionManagerBridge(),
+  ...forkOfficialAppBridge(ipcRenderer),
   onUpdateState: (listener) => {
     const wrappedListener = (_event: Electron.IpcRendererEvent, state: unknown) => {
       if (typeof state !== "object" || state === null) return;

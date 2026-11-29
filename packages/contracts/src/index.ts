@@ -12,6 +12,7 @@ export * from "./desktopBootstrap.ts";
 export * from "./desktopBrowser.ts";
 export * from "./desktopAppActivation.ts";
 export * from "./remoteAccess.ts";
+export * from "./forkOfficialApp.ts";
 export * from "./ipc.ts";
 export * from "./forkSessionManager.ts";
 export * from "./terminal.ts";
