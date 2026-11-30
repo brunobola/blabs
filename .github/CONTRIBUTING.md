@@ -15,6 +15,7 @@ Blabs; this file does.
 - **Issues:** use [brunobola/blabs issues](https://github.com/brunobola/blabs/issues) for anything
   only in Blabs: the status bar, themes, menus, history import, connecting to T3 Code, the installer.
   Give your Blabs version and the T3 Code version you connect to.
+- **Ideas and questions:** use [Discussions](https://github.com/brunobola/blabs/discussions).
 - **Stock T3 Code bugs:** if it also happens in the official T3 Code app, report it
   [upstream](https://github.com/pingdotgg/t3code/issues). The fix reaches Blabs with the next sync.
 - **Big changes:** for a new feature area, a port, or anything that touches many T3 Code files, open

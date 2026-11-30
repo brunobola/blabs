@@ -3,3 +3,6 @@ contact_links:
   - name: Bug that also happens in T3 Code
     url: https://github.com/pingdotgg/t3code/issues
     about: Report it to T3 Code. This repository only handles Blabs bugs.
+  - name: Blabs idea or question
+    url: https://github.com/brunobola/blabs/discussions
+    about: Ideas, questions and things you made with Blabs go in Discussions.

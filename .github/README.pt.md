@@ -119,8 +119,9 @@ Linux. Abra-os aqui, contra o `main`, nunca no T3 Code. O
 [guia de contribuição](./CONTRIBUTING.md) (em inglês) tem os passos para compilar, as verificações e
 o que se espera de um bom PR.
 
-- **Erros e ideias só do Blabs** (barra de estado, temas, menus, importação do histórico, ligação, o
-  instalador) vão para as issues deste repositório. Indique a versão do Blabs e a versão do T3 Code a
+- **Erros só do Blabs** (barra de estado, temas, menus, importação do histórico, ligação, o
+  instalador) vão para as issues deste repositório. Ideias e perguntas vão para as
+  [Discussions](https://github.com/brunobola/blabs/discussions). Indique a versão do Blabs e a versão do T3 Code a
   que se liga.
 - **Erros que também acontecem no T3 Code** são do T3 Code. Reporte-os em
   [pingdotgg/t3code](https://github.com/pingdotgg/t3code/issues) e siga as

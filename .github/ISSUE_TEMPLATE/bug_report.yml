@@ -9,7 +9,8 @@ body:
     attributes:
       value: |
         Use this form for broken behavior, regressions, crashes, or reliability problems.
-        Feature requests belong in [Discussions](https://github.com/pingdotgg/t3code/discussions/categories/ideas).
+        Put Blabs feature requests in [Ideas](https://github.com/brunobola/blabs/discussions/categories/ideas).
+        If the bug also happens in official T3 Code, report it on [pingdotgg/t3code](https://github.com/pingdotgg/t3code/issues).
         Search existing issues first and keep the report focused on one problem.
 
   - type: checkboxes
