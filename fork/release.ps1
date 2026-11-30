@@ -132,7 +132,8 @@ if ($Sync) {
         $attributes = git rev-parse --git-path info/attributes
         New-Item -ItemType Directory -Force (Split-Path $attributes) | Out-Null
         foreach ($rule in 'apps/*/src/i18n/translations/*.json merge=blabs-i18n',
-            '.github/SECURITY.md merge=blabs-ours', '.github/ISSUE_TEMPLATE/config.yml merge=blabs-ours') {
+            '.github/SECURITY.md merge=blabs-ours', '.github/ISSUE_TEMPLATE/config.yml merge=blabs-ours',
+            '.github/pull_request_template.md merge=blabs-ours') {
             if (-not ((Test-Path $attributes) -and ((Get-Content $attributes) -contains $rule))) {
                 Add-Content -Path $attributes -Value $rule
             }

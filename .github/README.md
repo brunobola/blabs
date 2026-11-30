@@ -114,13 +114,16 @@ The installer is written to `release/blabs`. Drop `-NoInstall` to install it as 
 
 ## Contributing
 
+Pull requests are welcome, including features, themes, translations and ports such as macOS or
+Linux. Open them here against `main`, never on T3 Code. The
+[contributing guide](./CONTRIBUTING.md) has the build steps, the checks and what a good PR looks like.
+
+- **Bugs and ideas that are only in Blabs** (status bar, themes, menus, history import, connecting,
+  the installer) go in this repository's issues. Tell us your Blabs version and the T3 Code version
+  you connect to.
 - **Bugs that also happen in T3 Code** belong to T3 Code. Report them on
   [pingdotgg/t3code](https://github.com/pingdotgg/t3code/issues) and follow its
   [contributing rules](../CONTRIBUTING.md). Please do not report Blabs bugs there.
-- **Bugs and ideas that are only in Blabs** (status bar, themes, menus, history import, connecting,
-  the installer) go in this repository's issues.
-
-Tell us your Blabs version and the T3 Code version you connect to.
 
 ## Why "Blabs"
 

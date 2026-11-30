@@ -43,10 +43,11 @@ git config merge.blabs-ours.driver true
 echo "apps/*/src/i18n/translations/*.json merge=blabs-i18n" >> .git/info/attributes
 echo ".github/SECURITY.md merge=blabs-ours" >> .git/info/attributes
 echo ".github/ISSUE_TEMPLATE/config.yml merge=blabs-ours" >> .git/info/attributes
+echo ".github/pull_request_template.md merge=blabs-ours" >> .git/info/attributes
 ```
 
-O `blabs-ours` mantém sempre a versão do fork da política de segurança e dos contactos das issues,
-que mandam os relatos do Blabs para este repositório e não para o original.
+O `blabs-ours` mantém sempre a versão do fork da política de segurança, dos contactos das issues e do
+modelo de PR, que mandam os relatos e os PRs do Blabs para este repositório e não para o original.
 
 Sem esta configuração, o `git merge-tree` e o `git merge` mostram esses ficheiros como conflito. Depois
 do merge, `pwsh -NoProfile -File fork/vp.ps1 run i18n:check` confirma o resultado.
@@ -124,6 +125,12 @@ Só quando o utilizador pedir. O repositório privado (`origin`) não muda: nunc
    `pwsh -NoProfile -File fork/release.ps1 -Publish` cria a release `v<versão>` com o instalador, o
    `.blockmap`, o `latest.yml` e as notas tiradas do `git log` desde a release anterior. O
    repositório privado fica como arquivo.
+
+## Contribuições para o Blabs
+
+Os PRs são bem-vindos (correções, funcionalidades, temas, traduções, versões para outros sistemas).
+As regras estão em `.github/CONTRIBUTING.md`, que o GitHub mostra em vez do `CONTRIBUTING.md` da raiz
+(esse é do original e continua igual). Baseadas nas do R3 Code (`rohit3a/t3code`), ajustadas ao Blabs.
 
 ## Contribuir para o original
 
