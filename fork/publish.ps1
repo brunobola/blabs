@@ -82,7 +82,8 @@ $config = Join-Path $Destination 'fork\blabs.config.json'
 $json = Get-Content -Raw $config | ConvertFrom-Json
 $json.updateRepository = $Repository
 $json.allowUnsignedUpdates = [bool]$AllowUnsignedUpdates
-Set-Content -Path $config -Value (($json | ConvertTo-Json) + "`n") -NoNewline
+# ConvertTo-Json writes CRLF on Windows; the formatter wants LF.
+Set-Content -Path $config -Value ((($json | ConvertTo-Json) -replace "`r`n", "`n") + "`n") -NoNewline
 foreach ($readme in '.github\README.md', '.github\README.pt.md') {
     $path = Join-Path $Destination $readme
     (Get-Content -Raw $path).Replace('OWNER/REPO', $Repository) | Set-Content -Path $path -NoNewline
