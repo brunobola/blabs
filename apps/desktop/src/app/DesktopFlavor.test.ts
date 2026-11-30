@@ -138,6 +138,8 @@ describe("DesktopFlavor", () => {
       assert.strictEqual(official.appUserModelId, "com.t3tools.t3code");
       assert.strictEqual(labs.displayName, "Blabs");
       assert.deepStrictEqual(labs.userDataDirectoryName, Option.some("blabs"));
+      assert.strictEqual(official.releasesUrl, "https://github.com/pingdotgg/t3code/releases");
+      assert.strictEqual(labs.releasesUrl, "https://github.com/brunobola/blabs/releases");
     }),
   );
 

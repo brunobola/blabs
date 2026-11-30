@@ -13,6 +13,7 @@ export interface DesktopFlavor {
   readonly homeDirectoryName: string;
   readonly userDataDirectoryName: string;
   readonly appUserModelId: string;
+  readonly releasesUrl: string;
 }
 
 // Blabs: BolaLabs' unofficial fork of T3 Code. Its own name keeps T3 Tools' marks out of it.
@@ -22,6 +23,8 @@ export const BLABS_FLAVOR: DesktopFlavor = {
   homeDirectoryName: ".blabs",
   userDataDirectoryName: "blabs",
   appUserModelId: "com.bolalabs.blabs",
+  // fork/publish.ps1 rewrites BLABS_REPOSITORY in apps/web/src/fork/blabs.ts; keep this in step.
+  releasesUrl: "https://github.com/brunobola/blabs/releases",
 };
 
 export function resolveDesktopFlavor(value: string | undefined): DesktopFlavor | undefined {

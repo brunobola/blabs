@@ -140,6 +140,12 @@ As regras estão em `.github/CONTRIBUTING.md`, que o GitHub mostra em vez do `CO
   (as regras banem "repeated pings").
 - O Blabs pode mencionar o T3 Code só de forma factual ("An unofficial fork of T3 Code"), sem logótipos.
 
+## Proteção do `main`
+
+Um ruleset ("Protect main") impede apagar o `main` e fazer force push nele, também ao dono. Os merges
+do original e os pushes normais continuam a funcionar. Os PRs entram por merge ou squash; o rebase
+está desligado para não reescrever commits do original.
+
 ## GitHub Actions
 
 Estão desligadas neste repositório. O original tem workflows agendados (um a cada 30 minutos) que

@@ -46,6 +46,7 @@ export class DesktopEnvironment extends Context.Service<
     readonly homeDirectory: string;
     readonly appDataDirectory: string;
     readonly userDataDirectoryName: Option.Option<string>;
+    readonly releasesUrl: string;
     readonly baseDir: string;
     readonly stateDir: string;
     readonly desktopSettingsPath: string;
@@ -205,6 +206,7 @@ const make = Effect.fn("desktop.environment.make")(function* (
     homeDirectory,
     appDataDirectory,
     userDataDirectoryName: Option.fromNullishOr(flavor?.userDataDirectoryName),
+    releasesUrl: flavor?.releasesUrl ?? "https://github.com/pingdotgg/t3code/releases",
     baseDir,
     stateDir,
     desktopSettingsPath: path.join(stateDir, "desktop-settings.json"),
