@@ -1,6 +1,6 @@
 # Fork pessoal do T3 Code
 
-Este repositório é o fork pessoal e privado (`brunobola/t3codelabs`). O código base é o do T3 Code.
+Este repositório é o fork público do Blabs (`brunobola/blabs`), que continua o privado `brunobola/t3codelabs`. O código base é o do T3 Code.
 Não confundir com o repositório do tema BolaLabs (`brunobola-portfolio/bolalabs-theme`), que é outro projeto.
 
 ## Remotes

@@ -5,7 +5,7 @@
 <p align="center"><strong>Agent studio by BolaLabs</strong></p>
 
 <p align="center">
-  <a href="https://github.com/OWNER/REPO/releases/latest"><strong>Transferir para Windows</strong></a> ·
+  <a href="https://github.com/brunobola/blabs/releases/latest"><strong>Transferir para Windows</strong></a> ·
   <a href="#como-funciona">Como funciona</a> ·
   <a href="#compilar-a-partir-do-código">Compilar a partir do código</a> ·
   <a href="./README.md">English</a>
@@ -64,7 +64,7 @@ comando `t3` e não fica com os links `t3code://`.
 
 1. Instale e abra a app oficial do [T3 Code](https://t3.codes/download).
 2. Transfira o `Blabs-<versão>-x64.exe` mais recente em
-   [Releases](https://github.com/OWNER/REPO/releases/latest) e execute-o.
+   [Releases](https://github.com/brunobola/blabs/releases/latest) e execute-o.
 3. O instalador ainda não tem assinatura de código, por isso o Windows SmartScreen pode avisar.
    Escolha **Mais informações** e depois **Executar mesmo assim**.
 4. Abra o Blabs e escolha **Connect to T3 Code on this PC**.
@@ -74,7 +74,7 @@ link**. Depois, no Blabs, escolha **Add environment** e cole o link ou o código
 
 ## Atualizar
 
-Transfira cada versão nova em [Releases](https://github.com/OWNER/REPO/releases/latest) e instale-a
+Transfira cada versão nova em [Releases](https://github.com/brunobola/blabs/releases/latest) e instale-a
 por cima da anterior. As definições e a ligação ficam. O Blabs nunca lê o feed de atualizações do
 T3 Code, por isso as duas apps atualizam-se cada uma por si.
 
@@ -101,7 +101,7 @@ t3sm no seu computador.
 e Rust ou a app oficial do T3 Code instalada (a compilação reutiliza o monitor de recursos dela).
 
 ```powershell
-git clone https://github.com/OWNER/REPO.git blabs
+git clone https://github.com/brunobola/blabs.git blabs
 cd blabs
 nvm install <a versão em package.json "engines.node">
 pwsh -NoProfile -File fork/vp.ps1 i

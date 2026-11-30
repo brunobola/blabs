@@ -5,7 +5,7 @@
 <p align="center"><strong>Agent studio by BolaLabs</strong></p>
 
 <p align="center">
-  <a href="https://github.com/OWNER/REPO/releases/latest"><strong>Download for Windows</strong></a> ·
+  <a href="https://github.com/brunobola/blabs/releases/latest"><strong>Download for Windows</strong></a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#build-from-source">Build from source</a> ·
   <a href="./README.pt.md">Português</a>
@@ -64,7 +64,7 @@ the `t3` command and does not take over `t3code://` links.
 
 1. Install and open the official [T3 Code](https://t3.codes/download) app.
 2. Download the latest `Blabs-<version>-x64.exe` from
-   [Releases](https://github.com/OWNER/REPO/releases/latest) and run it.
+   [Releases](https://github.com/brunobola/blabs/releases/latest) and run it.
 3. The installer is not code signed yet, so Windows SmartScreen may warn you. Choose
    **More info**, then **Run anyway**.
 4. Open Blabs and choose **Connect to T3 Code on this PC**.
@@ -74,7 +74,7 @@ Create link**. Then in Blabs choose **Add environment** and paste the link or co
 
 ## Updating
 
-Download each new version from [Releases](https://github.com/OWNER/REPO/releases/latest) and run it
+Download each new version from [Releases](https://github.com/brunobola/blabs/releases/latest) and run it
 over the old one. Your settings and connection stay. Blabs never reads T3 Code's update feed, so the
 two apps update on their own.
 
@@ -101,7 +101,7 @@ You need Windows, Git, PowerShell 7, [nvm for Windows](https://github.com/coreyb
 and either Rust or the official T3 Code app installed (the build reuses its resource monitor).
 
 ```powershell
-git clone https://github.com/OWNER/REPO.git blabs
+git clone https://github.com/brunobola/blabs.git blabs
 cd blabs
 nvm install <the version in package.json "engines.node">
 pwsh -NoProfile -File fork/vp.ps1 i
