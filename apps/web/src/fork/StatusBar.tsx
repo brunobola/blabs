@@ -1,6 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import { useNavigate } from "@tanstack/react-router";
+import { type LimitPace, paceOf } from "@t3tools/shared/usageLimits";
+import { formatDuration } from "@t3tools/shared/usageLimitsCopy";
 import * as Schema from "effect/Schema";
 import { msg, useGT, useMessages } from "gt-react";
 import { BotIcon, GaugeIcon, HandIcon } from "lucide-react";
@@ -10,6 +12,7 @@ import { connectionPhaseDotClassName } from "~/components/ConnectionStatusDot";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 import { contextMenuSourceOf } from "~/contextMenuSource";
 import { useLocalStorage } from "~/hooks/useLocalStorage";
+import { useNowMinute } from "~/hooks/useNowMinute";
 import { cn } from "~/lib/utils";
 import { readLocalApi } from "~/localApi";
 import { useServerConfigs } from "~/state/entities";
@@ -245,14 +248,36 @@ function StatusBarContent() {
   );
 }
 
+const PACE_LABELS: Record<LimitPace, string> = {
+  ahead: msg("ahead of pace", { $context: "usage limit pace, after a percentage" }),
+  on: msg("on pace", { $context: "usage limit pace, after a percentage" }),
+  under: msg("under pace", { $context: "usage limit pace, after a percentage" }),
+};
+
 function UsageChipButton({ chip, onClick }: { chip: UsageChip; onClick: () => void }) {
   const gt = useGT();
+  const m = useMessages();
+  const now = Date.parse(`${useNowMinute()}:00Z`);
+  const resetIn = (resetsAt: string | null) => {
+    const at = resetsAt ? Date.parse(resetsAt) : Number.NaN;
+    return at > now ? formatDuration(at - now, m) : null;
+  };
   const tooltip = [
     chip.name,
-    ...chip.windows.map((window) =>
-      gt("{window}: {percent}% left", { window: window.label, percent: window.left }),
-    ),
+    ...chip.windows.map((window) => {
+      const pace = paceOf(window.window, now);
+      const reset = resetIn(window.resetsAt);
+      return [
+        gt("{window}: {percent}% left", { window: window.label, percent: window.left }),
+        pace ? m(PACE_LABELS[pace]) : null,
+        reset ? gt("resets in {duration}", { duration: reset }) : null,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+    }),
   ].join("\n");
+  // Low on room, the next reset is what matters, so the chip says it without a hover.
+  const chipReset = chip.tone === "ok" ? null : resetIn(chip.resetsAt);
   return (
     <StatusButton
       tone={chip.tone === "ok" ? "idle" : chip.tone}
@@ -267,6 +292,11 @@ function UsageChipButton({ chip, onClick }: { chip: UsageChip; onClick: () => vo
         />
       </span>
       <span>{gt("{percent}% left", { percent: chip.left })}</span>
+      {chipReset ? (
+        <span className="text-muted-foreground">
+          {gt("resets in {duration}", { duration: chipReset })}
+        </span>
+      ) : null}
     </StatusButton>
   );
 }

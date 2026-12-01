@@ -129,7 +129,17 @@ export interface UsageChip {
   /** Room left in the tightest window, 0-100. */
   readonly left: number;
   readonly tone: StatusTone;
-  readonly windows: ReadonlyArray<{ readonly label: string; readonly left: number }>;
+  /** When the tightest window resets, if the provider says. */
+  readonly resetsAt: string | null;
+  readonly windows: ReadonlyArray<UsageChipWindow>;
+}
+
+export interface UsageChipWindow {
+  readonly label: string;
+  readonly left: number;
+  readonly resetsAt: string | null;
+  /** The provider's window, kept for pace, which depends on the time of day. */
+  readonly window: ServerProviderUsageWindow;
 }
 
 /** Same thresholds as the thread details usage rows. */
@@ -159,13 +169,17 @@ export function summarizeUsage(
       const shown = windows.map((window) => ({
         label: window.label,
         left: remainingPercent(window),
+        resetsAt: window.resetsAt ?? null,
+        window,
       }));
-      const left = Math.min(...shown.map((window) => window.left));
+      const tightest = shown.reduce((worst, window) => (window.left < worst.left ? window : worst));
+      const left = tightest.left;
       chips.set(key, {
         key,
         name: resolveProviderInstanceDisplayName(provider),
         left,
         tone: usageTone(left),
+        resetsAt: tightest.resetsAt,
         windows: shown,
       });
     }

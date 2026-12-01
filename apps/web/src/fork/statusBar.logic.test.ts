@@ -40,7 +40,12 @@ const running = { status: "running" } as EnvironmentThreadShell["runtime"];
 
 const provider = (
   instanceId: string,
-  windows: ReadonlyArray<{ label: string; usedPercent: number; modelIds?: string[] }>,
+  windows: ReadonlyArray<{
+    label: string;
+    usedPercent: number;
+    modelIds?: string[];
+    resetsAt?: string;
+  }>,
   fingerprint?: string,
 ): ServerProvider =>
   ({
@@ -150,6 +155,28 @@ describe("summarizeUsage", () => {
     expect(chips.map((chip) => [chip.name, chip.left, chip.tone])).toEqual([
       ["codex", 15, "warning"],
       ["claude", 90, "ok"],
+    ]);
+  });
+
+  it("names when the tightest window resets", () => {
+    const [chip] = summarizeUsage(
+      new Map([
+        [
+          LOCAL,
+          [
+            provider("codex", [
+              { label: "Session", usedPercent: 30, resetsAt: "2026-11-29T12:00:00.000Z" },
+              { label: "Weekly", usedPercent: 90, resetsAt: "2026-12-02T00:00:00.000Z" },
+            ]),
+          ],
+        ],
+      ]),
+      new Set([LOCAL]),
+    );
+    expect(chip?.resetsAt).toBe("2026-12-02T00:00:00.000Z");
+    expect(chip?.windows.map((window) => window.resetsAt)).toEqual([
+      "2026-11-29T12:00:00.000Z",
+      "2026-12-02T00:00:00.000Z",
     ]);
   });
 
