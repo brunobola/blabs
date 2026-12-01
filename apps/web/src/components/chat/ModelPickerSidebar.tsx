@@ -6,6 +6,7 @@ import { StarIcon } from "lucide-react";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { cn } from "~/lib/utils";
+import { isBlabsDesktop } from "~/fork/blabs";
 import type { MessageResolver } from "../../i18n/messages";
 import {
   isProviderInstancePickerReady,
@@ -45,6 +46,10 @@ function describeUnavailableInstance(
 }
 
 const PICKER_TOOLTIP_SIDE = "left" as const;
+// Fork-only: Blabs lists recently used models in the same tab.
+const FAVORITES_AND_RECENT = msg("Favorites and recent", {
+  $context: "model picker tab with starred and recently used models",
+});
 const PICKER_TOOLTIP_SIDE_OFFSET = 8;
 
 const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
@@ -208,7 +213,7 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
                         )}
                         onClick={() => props.onSelectInstance("favorites")}
                         type="button"
-                        aria-label={m(msg("Favorites"))}
+                        aria-label={m(isBlabsDesktop ? FAVORITES_AND_RECENT : msg("Favorites"))}
                         aria-pressed={props.selectedInstanceId === "favorites"}
                       >
                         <StarIcon className="size-5 fill-current shrink-0" aria-hidden />
@@ -220,7 +225,7 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
                     sideOffset={PICKER_TOOLTIP_SIDE_OFFSET}
                     align="center"
                   >
-                    <T>Favorites</T>
+                    {isBlabsDesktop ? m(FAVORITES_AND_RECENT) : <T>Favorites</T>}
                   </TooltipPopup>
                 </Tooltip>
               </div>

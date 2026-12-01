@@ -30,6 +30,10 @@ export const ModelListRow = memo(function ModelListRow(props: {
   /** Marks this instance apart from another of the same provider. */
   showInstanceBadge: boolean;
   showNewBadge?: boolean;
+  /** Names the provider instance when another one lists a model of the same name. */
+  instanceLabel?: string | undefined;
+  /** Listed under Favorites because it was used lately, not because it is starred. */
+  recent?: boolean;
   unavailable?: boolean;
   jumpLabel?: string | null;
   disabledReason?: string | null;
@@ -79,9 +83,16 @@ export const ModelListRow = memo(function ModelListRow(props: {
         >
           {getDisplayModelName(model)}
           {/* The logo is decorative, so name the provider for screen readers. */}
-          <span className="sr-only">, {props.providerDisplayName}</span>
+          {props.instanceLabel ? null : (
+            <span className="sr-only">, {props.providerDisplayName}</span>
+          )}
         </div>
         {props.isSelected ? <CheckIcon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
+        {props.instanceLabel ? (
+          <span className="min-w-0 shrink truncate text-xs text-muted-foreground">
+            {props.instanceLabel}
+          </span>
+        ) : null}
         {props.subProvider ? (
           <span className="min-w-0 shrink truncate text-xs text-muted-foreground/70">
             {props.subProvider}
@@ -93,6 +104,11 @@ export const ModelListRow = memo(function ModelListRow(props: {
             aria-label={gt("New model")}
           >
             {gt("New", { $context: "badge on a newly added model" })}
+          </span>
+        ) : null}
+        {props.recent ? (
+          <span className="shrink-0 text-2xs text-muted-foreground/80">
+            {gt("Recent", { $context: "tag on a recently used model in the model picker" })}
           </span>
         ) : null}
         {props.unavailable ? (

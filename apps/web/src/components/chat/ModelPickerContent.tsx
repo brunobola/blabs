@@ -75,6 +75,9 @@ import {
 } from "../../providerInstances";
 import { providerModelKey, sortProviderModelItems } from "../../modelOrdering";
 import { hasRuntimeModelCatalog } from "../../providerModels";
+import { environmentThreadShells } from "~/state/threads";
+import { isBlabsDesktop } from "~/fork/blabs";
+import { recentModelsFor, recentModelsKey } from "~/fork/modelPickerRecents";
 
 type ModelPickerItem = {
   slug: string;
@@ -173,6 +176,9 @@ function adjacentModelPickerProvider(input: {
 }
 
 const EMPTY_MODEL_JUMP_LABELS = new Map<string, string>();
+const EMPTY_NAMES: ReadonlySet<string> = new Set();
+// Fork-only: Blabs lists recently used models under Favorites; the original reads nothing here.
+const selectRecentModels = isBlabsDesktop ? recentModelsKey : () => "{}";
 const MODEL_LIST_ESTIMATED_ITEM_SIZE = 32;
 // Rendered heights in `--spacing` units. Chrome is the search box and list padding, plus a 1px border.
 const ROW_UNITS = 8;
@@ -392,6 +398,10 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   useLayoutEffect(() => registerModelPickerContent(), []);
   const highlightedModelKeyRef = useRef<string | null>(null);
   const { favorites } = useEnvironmentModelPreferences(props.environmentId);
+  const recentModels = recentModelsFor(
+    useAtomValue(environmentThreadShells.quietThreadShellsAtom, selectRecentModels),
+    props.environmentId,
+  );
   const activeEntry = props.instanceEntries.find(
     (entry) => entry.instanceId === props.activeInstanceId,
   );
@@ -444,7 +454,10 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
       ) {
         return props.activeInstanceId;
       }
-      const hasPickableFavorite = favorites.some((favorite) => {
+      const hasPickableFavorite = [
+        ...favorites,
+        ...recentModels.map((recent) => ({ provider: recent.instanceId, model: recent.model })),
+      ].some((favorite) => {
         const entry = instanceEntries.find((entry) => entry.instanceId === favorite.provider);
         return (
           entry !== undefined &&
@@ -469,6 +482,17 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     instanceId: selectedInstanceId === "favorites" ? undefined : selectedInstanceId,
   });
   const favoritesSet = new Set(favorites.map((fav) => providerModelKey(fav.provider, fav.model)));
+  // Recent models fill the Favorites tab after the starred ones, newest first.
+  const recentRank = new Map(
+    recentModels
+      .map((recent) => providerModelKey(recent.instanceId, recent.model))
+      .filter((key) => !favoritesSet.has(key))
+      .map((key, index) => [key, index] as const),
+  );
+  const isFavoritesTabModel = (model: Pick<ModelPickerItem, "instanceId" | "slug">) => {
+    const key = providerModelKey(model.instanceId, model.slug);
+    return favoritesSet.has(key) || recentRank.has(key);
+  };
   const [expandedLegacyInstances, setExpandedLegacyInstances] = useState(
     () =>
       new Set<ProviderInstanceId>(
@@ -655,7 +679,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     for (const model of flatModels) {
       if (!matchesLockedProvider(model)) continue;
       const isFavorite = favoritesSet.has(providerModelKey(model.instanceId, model.slug));
-      if (isFavorite) addRow("favorites");
+      if (isFavoritesTabModel(model)) addRow("favorites");
       if (model.isLegacy && !isFavorite) {
         tabsWithLegacyRow.add(model.instanceId);
       } else {
@@ -719,21 +743,30 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     if (lockedProvider !== null) {
       result = result.filter((m) => matchesLockedProvider(m));
       if (selectedInstanceId === "favorites") {
-        result = result.filter((m) => favoritesSet.has(providerModelKey(m.instanceId, m.slug)));
+        result = result.filter(isFavoritesTabModel);
       } else {
         result = result.filter((m) => m.instanceId === selectedInstanceId);
       }
     } else if (selectedInstanceId === "favorites") {
-      result = result.filter((m) => favoritesSet.has(providerModelKey(m.instanceId, m.slug)));
+      result = result.filter(isFavoritesTabModel);
     } else {
       result = result.filter((m) => m.instanceId === selectedInstanceId);
     }
 
-    return sortProviderModelItems(result, {
+    const sorted = sortProviderModelItems(result, {
       favoriteModelKeys: favoritesSet,
       groupFavorites: selectedInstanceId !== "favorites",
       instanceOrder: selectedInstanceId === "favorites" ? instanceOrder : [],
     });
+    if (selectedInstanceId !== "favorites" || recentRank.size === 0) return sorted;
+    const rankOf = (model: ModelPickerItem) =>
+      recentRank.get(providerModelKey(model.instanceId, model.slug));
+    return [
+      ...sorted.filter((model) => rankOf(model) === undefined),
+      ...sorted
+        .filter((model) => rankOf(model) !== undefined)
+        .toSorted((a, b) => rankOf(a)! - rankOf(b)!),
+    ];
   })();
 
   const legacySection = (() => {
@@ -806,6 +839,20 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
       ...(legacySection.isExpanded ? legacySection.legacyModels : []),
     ];
   })();
+
+  // Blabs names the account beside a model whose name another provider instance shares.
+  const ambiguousModelNames = (() => {
+    if (!isBlabsDesktop) return EMPTY_NAMES;
+    const instancesByName = new Map<string, Set<ProviderInstanceId>>();
+    for (const model of visibleModels) {
+      const instances = instancesByName.get(model.name) ?? new Set<ProviderInstanceId>();
+      instances.add(model.instanceId);
+      instancesByName.set(model.name, instances);
+    }
+    const names = [...instancesByName].filter(([, instances]) => instances.size > 1);
+    return names.length > 0 ? new Set(names.map(([name]) => name)) : EMPTY_NAMES;
+  })();
+  const showRecentTags = selectedInstanceId === "favorites" && !isSearching;
 
   const selectedEntry =
     selectedInstanceId === "favorites" ? undefined : entryByInstanceId.get(selectedInstanceId);
@@ -897,6 +944,9 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     modelJumpLabelByKey,
     activeModelKey,
     selectedModelKeySet,
+    recentRank,
+    ambiguousModelNames,
+    showRecentTags,
   };
 
   const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -1233,6 +1283,13 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                     favoriteStarOnHover={selectedInstanceId === "favorites" && !isSearching}
                     showInstanceBadge={badgedInstanceIds.has(model.instanceId)}
                     showNewBadge={model.badge === "new"}
+                    instanceLabel={
+                      ambiguousModelNames.has(model.name) ? model.instanceDisplayName : undefined
+                    }
+                    recent={
+                      showRecentTags &&
+                      recentRank.has(providerModelKey(model.instanceId, model.slug))
+                    }
                     unavailable={model.isUnavailable === true}
                     jumpLabel={modelJumpLabelByKey.get(modelKey) ?? null}
                     disabledReason={disabledReason}
@@ -1246,7 +1303,9 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               updateRequiredNotices={updateRequiredNotices}
               emptyLabel={
                 selectedInstanceId === "favorites" && !isSearching
-                  ? gt("No favorites yet")
+                  ? isBlabsDesktop
+                    ? gt("Star a model to pin it here. Models you use show up here too.")
+                    : gt("No favorites yet")
                   : workspaceModelsScanning
                     ? gt("Searching project models...")
                     : gt("No models found")

@@ -1,0 +1,22 @@
+/* Fork-only. The BolaLabs theme imitates keyboard hints and level descriptions with fixed English
+   text, because the official app has neither. Blabs renders both for real, so these rules turn the
+   imitations off only where the real element is present. Inside a layer: a layered !important
+   beats the theme's unlayered one. The hints sit last, so the theme's footer rule (`+ *` after the
+   columns) still reaches the footer. */
+@layer utilities {
+  div:has(> [data-blabs-picker-hints])::after,
+  div:has(> [data-blabs-picker-hints]) > div:has(> [data-model-picker-content])::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  [data-model-picker-effort] [role="radiogroup"]:has(+ [data-blabs-effort-description]) {
+    margin-bottom: 0 !important;
+  }
+
+  [data-model-picker-effort]
+    [role="radiogroup"]:has(+ [data-blabs-effort-description])
+    > [aria-checked="true"]::after {
+    content: none !important;
+  }
+}

@@ -33,6 +33,8 @@ import { shortcutLabelForCommand } from "../../keybindings";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { ModelPickerHints } from "~/fork/ModelPickerHints";
+import { isBlabsDesktop } from "~/fork/blabs";
 
 /** Holds the page still behind the open picker; its lifetime is the popup element's. */
 function lockBackgroundScroll(popup: HTMLElement | null) {
@@ -332,6 +334,14 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
     />
   );
 
+  const hints = isBlabsDesktop ? (
+    <ModelPickerHints
+      keybindings={props.keybindings}
+      docked={docked}
+      multiple={props.onToggleModel !== undefined}
+    />
+  ) : null;
+
   return (
     <Popover
       open={isMenuOpen}
@@ -493,10 +503,14 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
                 </div>
               </div>
               {props.footer}
+              {hints}
             </div>
           </DockedPickerContext>
         ) : (
-          picker
+          <>
+            {picker}
+            {hints}
+          </>
         )}
         {props.selectedModels === undefined && !docked ? (
           <ChatGptSharingControl provider={activeEntry?.snapshot ?? null} />
