@@ -35,9 +35,10 @@ open.**
   turn it off in **Settings → Labs**.
 
 - **BolaLabs themes.** Built-in dark and light themes made for long sessions, plus a colors-only
-  variant.
-- **Your choice of menus.** Keep native menus, now with icons, or use in-app menus that follow the
-  theme.
+  variant. Right-click any theme card for its actions. Themes installed with `t3 theme set` can be
+  removed too: Blabs moves the file to the Recycle Bin, so you can restore it.
+- **Your choice of menus.** Keep native menus, with icons on every right-click menu, or use in-app
+  menus that follow the theme.
 - **History import page.** Settings has a page that drives
   [t3sm](https://www.npmjs.com/package/t3code-session-manager), a separate tool you install with npm,
   to bring older Claude Code, Codex, Pi and OpenCode sessions into your threads.
