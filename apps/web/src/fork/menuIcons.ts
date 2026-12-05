@@ -2,10 +2,11 @@ import type { ContextMenuItem } from "@t3tools/contracts";
 
 import { isBlabsDesktop } from "./blabs";
 
-// Fork-only. Upstream leaves the sidebar's multi-select and project folder menus without icons.
+// Fork-only. Upstream leaves many context menus without icons (multi-select, project folder,
+// files and links, terminal, panel tabs, media, archived threads).
 // Values are icon names from contextMenuFallback.ts, which both the in-app menu and the native
 // menu (rasterized in localApi.ts) draw, so upstream's menu builders stay untouched.
-const MENU_ITEM_ICONS: ReadonlyMap<string, string> = new Map([
+export const MENU_ITEM_ICONS: ReadonlyMap<string, string> = new Map([
   ["new-thread", "message-square-plus"],
   ["copy-path", "copy"],
   ["pin", "pin"],
@@ -17,6 +18,49 @@ const MENU_ITEM_ICONS: ReadonlyMap<string, string> = new Map([
   ["regenerate-title", "refresh-cw"],
   ["mark-unread", "mail-open"],
   ["delete", "trash"],
+  // Files, links and media
+  ["open", "code"],
+  ["open-with", "app-window"],
+  ["open-preview", "eye"],
+  ["preview-media", "image"],
+  ["open-file", "eye"],
+  ["open-in-browser", "globe"],
+  ["open-in-preview", "globe"],
+  ["open-external", "external-link"],
+  ["reveal", "folder-tree"],
+  ["download", "download"],
+  ["save", "download"],
+  ["copy", "copy"],
+  ["copy-full", "copy"],
+  ["copy-relative", "copy"],
+  ["copy-full-path", "copy"],
+  ["copy-relative-path", "copy"],
+  ["copy-link", "link"],
+  ["copy-url", "link"],
+  ["copy-image", "image"],
+  ["copy-mention", "at-sign"],
+  ["add-to-chat", "message-square-plus"],
+  ["link-to-thread", "link"],
+  ["unlink-from-thread", "unlink"],
+  // Terminal
+  ["paste", "clipboard-paste"],
+  ["select-all", "text-select"],
+  ["scroll-to-bottom", "arrow-down-to-line"],
+  // Panel tabs and side threads
+  ["open-in-main-view", "app-window"],
+  ["main", "app-window"],
+  ["panel", "panel-right"],
+  ["rename", "pencil"],
+  ["duplicate", "copy"],
+  ["toggle-mute", "volume-x"],
+  ["close", "x"],
+  ["close-selected", "x"],
+  ["close-others", "list-x"],
+  ["close-to-right", "arrow-right-to-line"],
+  ["close-all", "circle-x"],
+  // Archived threads and the status bar
+  ["unarchive", "archive-restore"],
+  ["hide-bar", "eye-off"],
 ]);
 
 // Checkable items draw their check where an icon would go, and headers have no icon slot.

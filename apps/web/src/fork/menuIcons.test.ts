@@ -3,7 +3,8 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { buildBulkTitleRegenerationContextMenuItem } from "../components/Sidebar.logic";
 import { buildThreadActionMenuItems } from "../components/threadActionMenu.logic";
-import { withForkMenuIcons } from "./menuIcons";
+import { FORK_MENU_ICON_PATHS } from "./menuIconPaths";
+import { MENU_ITEM_ICONS, withForkMenuIcons } from "./menuIcons";
 
 const iconsOf = (items: readonly ContextMenuItem<string>[]) =>
   items.map((item) => [item.id, item.icon ?? null]);
@@ -60,9 +61,42 @@ describe("withForkMenuIcons", () => {
   it("leaves a menu alone when one of its rows has no known icon", () => {
     const fileMenu = [
       { id: "open-preview", label: "Open preview" },
-      { id: "copy-path", label: "Copy path" },
+      { id: "something-new", label: "Something upstream added" },
     ];
     expect(withForkMenuIcons(fileMenu, true)).toEqual(fileMenu);
+  });
+
+  it("completes menus upstream draws without icons, such as the terminal's", () => {
+    const menu = withForkMenuIcons(
+      [
+        { id: "add-to-chat", label: "Add to chat" },
+        { id: "copy", label: "Copy" },
+        { id: "paste", label: "Paste" },
+        { id: "select-all", label: "Select all" },
+        { id: "scroll-to-bottom", label: "Jump to latest", separatorBefore: true },
+      ],
+      true,
+    );
+    expect(iconsOf(menu)).toEqual([
+      ["add-to-chat", "message-square-plus"],
+      ["copy", "copy"],
+      ["paste", "clipboard-paste"],
+      ["select-all", "text-select"],
+      ["scroll-to-bottom", "arrow-down-to-line"],
+    ]);
+  });
+
+  it("names only icons the menus can draw", () => {
+    // contextMenuFallback.ts's own set; the fork adds the rest in menuIconPaths.ts.
+    const upstream = new Set(
+      "archive check timer chevron-right circle-check clock pencil copy folder git-branch hash mail-open message-square message-square-plus pin pin-off refresh-cw settings user-plus monitor-up folder-plus folder-tree text-search trash".split(
+        " ",
+      ),
+    );
+    const missing = [...MENU_ITEM_ICONS.values()].filter(
+      (name) => !upstream.has(name) && !(name in FORK_MENU_ICON_PATHS),
+    );
+    expect(missing).toEqual([]);
   });
 
   it("keeps upstream's own icons and checkable rows", () => {
