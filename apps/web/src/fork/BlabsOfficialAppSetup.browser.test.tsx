@@ -40,6 +40,8 @@ function setup(input: {
           environmentId,
         },
     ),
+    listInstalledThemes: vi.fn(async () => []),
+    trashInstalledTheme: vi.fn(async () => ({ state: "not-found" as const })),
   };
 }
 
