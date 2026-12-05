@@ -12,6 +12,11 @@ import {
 import { useState, type ReactElement } from "react";
 import { useEnvironmentThemeDefinitions } from "../../hooks/useEnvironmentTheme";
 import { readThemeHalvesRaw } from "../../hooks/useTheme";
+import {
+  useOfficialInstalledThemeIds,
+  useThemeCardContextMenu,
+  useTrashOfficialTheme,
+} from "../../fork/installedThemes";
 import { cn } from "../../lib/utils";
 import {
   BLABS_BUILT_IN_THEMES,
@@ -137,6 +142,7 @@ function ThemeLibraryCard({
   };
 }) {
   const gt = useGT();
+  const openThemeCardMenu = useThemeCardContextMenu();
   const cardModes = theme.previews.map((preview) => preview.mode);
   const [radialModeOpen, setRadialModeOpen] = useState<ThemeAppearance | null>(null);
   const radialModeGroups = (["light", "dark"] as const).map((mode) => {
@@ -164,6 +170,15 @@ function ThemeLibraryCard({
           )}
           data-theme-library-card={theme.id}
           onClick={onUse}
+          onContextMenu={(event) =>
+            openThemeCardMenu(event, {
+              use: onUse,
+              duplicate: onDuplicate,
+              edit: onEdit,
+              export: onDownload,
+              remove: onRemove,
+            })
+          }
           style={isActive ? { boxShadow: "inset 0 0 0 1px var(--ring)" } : undefined}
         >
           <div className="relative">
@@ -648,6 +663,14 @@ export function ThemeLibrary({
   const baseCardId = getThemeDefinition(theme)?.id ?? null;
   const lightOwner = themeHalves?.light ?? baseCardId;
   const darkOwner = themeHalves?.dark ?? baseCardId;
+  // Fork-only (Blabs): installed themes go to the Recycle Bin; stop using one first.
+  const officialInstalledThemeIds = useOfficialInstalledThemeIds(environmentThemes);
+  const trashOfficialTheme = useTrashOfficialTheme();
+  const removeOfficialTheme = async (target: ThemeDefinition) => {
+    const inUse = [baseCardId, lightOwner, darkOwner].includes(target.id);
+    if (inUse && !persistTheme(appearanceMode === "system" ? "system" : appearanceMode)) return;
+    await trashOfficialTheme(target);
+  };
 
   const assignHalf = (appearance: ThemeAppearance, cardId: string | null) => {
     const otherAppearance = appearance === "light" ? "dark" : "light";
@@ -815,8 +838,10 @@ export function ThemeLibrary({
       })}
       {environmentThemes
         .filter(
-          // Saved themes win id resolution; show only their card to avoid duplicate keys.
-          (environmentTheme) => !customThemes.some((theme) => theme.id === environmentTheme.id),
+          // Built-in and saved themes win id resolution; show only their card to avoid duplicate keys.
+          (environmentTheme) =>
+            !MAINTAINER_THEMES.some((theme) => theme.id === environmentTheme.id) &&
+            !customThemes.some((theme) => theme.id === environmentTheme.id),
         )
         .map((environmentTheme) => (
           <ThemeLibraryCard
@@ -837,6 +862,9 @@ export function ThemeLibrary({
               else assignHalf(half, environmentTheme.id);
             }}
             onUseMode={handlePairPick(environmentTheme.id)}
+            {...(officialInstalledThemeIds.has(environmentTheme.id)
+              ? { onRemove: () => void removeOfficialTheme(environmentTheme) }
+              : {})}
             theme={getThemeCardDefinition(environmentTheme)}
           />
         ))}

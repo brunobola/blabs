@@ -7,6 +7,8 @@ import {
   OFFICIAL_APP_CREATE_PAIRING_CHANNEL,
   OFFICIAL_APP_DETECT_CHANNEL,
   OFFICIAL_APP_LAUNCH_CHANNEL,
+  OFFICIAL_APP_LIST_THEMES_CHANNEL,
+  OFFICIAL_APP_TRASH_THEME_CHANNEL,
 } from "./officialAppChannels.ts";
 
 /** Fork-only: spreads `officialApp` into the bridge in the Blabs build, nothing elsewhere. */
@@ -28,6 +30,8 @@ export function forkOfficialAppBridge(ipcRenderer: IpcRenderer): {
     detect: () => ipcRenderer.invoke(OFFICIAL_APP_DETECT_CHANNEL),
     launch: () => ipcRenderer.invoke(OFFICIAL_APP_LAUNCH_CHANNEL),
     createPairing: () => ipcRenderer.invoke(OFFICIAL_APP_CREATE_PAIRING_CHANNEL),
+    listInstalledThemes: () => ipcRenderer.invoke(OFFICIAL_APP_LIST_THEMES_CHANNEL),
+    trashInstalledTheme: (themeId) => ipcRenderer.invoke(OFFICIAL_APP_TRASH_THEME_CHANNEL, themeId),
   };
   return { officialApp };
 }
