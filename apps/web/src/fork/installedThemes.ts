@@ -1,12 +1,17 @@
+import { useAtomValue } from "@effect/atom-react";
 import type { ContextMenuItem, DesktopOfficialAppBridge } from "@t3tools/contracts";
+import { Atom } from "effect/reactivity";
 import { useGT } from "gt-react";
 import { useEffect, useState } from "react";
 
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
+import { environmentCatalog } from "../connection/catalog";
 import { contextMenuSourceOf } from "../contextMenuSource";
 import { readLocalApi } from "../localApi";
+import { localEnvironmentIdAtom } from "../state/primaryEnvironment";
 import type { ThemeDefinition } from "../themePalette";
 import { isBlabsDesktop } from "./blabs";
+import { reachesThisPc } from "./officialApp.logic";
 
 // Fork-only (Blabs). The official server publishes the themes in ~/.t3/userdata/themes and has no
 // way to delete one, so Blabs moves the file to the Recycle Bin from the desktop app. The server
@@ -17,16 +22,28 @@ const NO_THEMES: ReadonlySet<string> = new Set();
 const officialAppBridge = (): DesktopOfficialAppBridge | undefined =>
   isBlabsDesktop ? window.desktopBridge?.officialApp : undefined;
 
+// Settings shows the themes of this environment; only one reached on this PC publishes the files
+// Blabs can see, so a same-named theme from another machine never offers Remove.
+const themeEnvironmentOnThisPcAtom = Atom.make((get) => {
+  const environmentId = get(localEnvironmentIdAtom);
+  const entry =
+    environmentId === null
+      ? undefined
+      : get(environmentCatalog.catalogValueAtom).entries.get(environmentId);
+  return entry !== undefined && reachesThisPc(entry);
+}).pipe(Atom.withLabel("blabs-theme-environment-on-this-pc"));
+
 /** Ids of the listed themes whose files are in the official app's themes folder on this PC. */
 export function useOfficialInstalledThemeIds(
   themes: ReadonlyArray<ThemeDefinition>,
 ): ReadonlySet<string> {
+  const onThisPc = useAtomValue(themeEnvironmentOnThisPcAtom);
   const [installed, setInstalled] = useState(NO_THEMES);
   const themeKey = themes.map((theme) => theme.id).join("\n");
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the themes folder on disk through the desktop bridge whenever the published list changes
   useEffect(() => {
     const bridge = officialAppBridge();
-    if (bridge === undefined || themeKey === "") return;
+    if (bridge === undefined || !onThisPc || themeKey === "") return;
     let current = true;
     bridge.listInstalledThemes().then(
       (ids) => {
@@ -37,8 +54,8 @@ export function useOfficialInstalledThemeIds(
     return () => {
       current = false;
     };
-  }, [themeKey]);
-  return installed;
+  }, [onThisPc, themeKey]);
+  return onThisPc ? installed : NO_THEMES;
 }
 
 export function useTrashOfficialTheme() {

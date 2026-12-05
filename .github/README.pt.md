@@ -38,7 +38,7 @@ oficial do T3 Code instalada e aberta.**
   de cores. Cada cartão de tema tem um menu de botão direito com as suas ações. Os temas instalados
   com `t3 theme set` também se podem remover: o Blabs envia o ficheiro para a Reciclagem, de onde se
   pode recuperar.
-- **Menus à escolha.** Menus nativos, com ícones em todos os menus de botão direito, ou menus dentro
+- **Menus à escolha.** Menus nativos, com ícones nos menus de botão direito, ou menus dentro
   da app que seguem o tema.
 - **Página de importação do histórico.** As definições têm uma página que usa o
   [t3sm](https://www.npmjs.com/package/t3code-session-manager), uma ferramenta à parte que se instala
