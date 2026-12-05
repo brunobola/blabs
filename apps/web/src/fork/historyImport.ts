@@ -22,9 +22,7 @@ class SessionManagerUnavailableError extends Schema.TaggedError<SessionManagerUn
   {},
 ) {
   override get message(): string {
-    return m(
-      msg("History import is only available in the {app} desktop app.", { app: BLABS_APP_NAME }),
-    );
+    return m(msg`History import is only available in the ${{ app: BLABS_APP_NAME }} desktop app.`);
   }
 }
 

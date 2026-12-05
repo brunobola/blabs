@@ -76,7 +76,7 @@ export function OfficialAppSetup({ bridge }: { readonly bridge: DesktopOfficialA
           if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
             setError(
               thrownErrorMessage(squashAtomCommandFailure(result), m) ??
-                gt("Could not connect to T3 Code."),
+                gt`Could not connect to T3 Code.`,
             );
           }
           return;
@@ -86,21 +86,17 @@ export function OfficialAppSetup({ bridge }: { readonly bridge: DesktopOfficialA
           return;
         case "cli-missing":
           setError(
-            gt(
-              "Could not find the t3 command that comes with T3 Code. In T3 Code, open Settings → Sharing & access and create a pairing link instead.",
-            ),
+            gt`Could not find the t3 command that comes with T3 Code. In T3 Code, open Settings → Sharing & access and create a pairing link instead.`,
           );
           return;
         case "failed":
           setError(
-            gt(
-              "T3 Code could not create a pairing link. Try again, or create one in T3 Code under Settings → Sharing & access.",
-            ),
+            gt`T3 Code could not create a pairing link. Try again, or create one in T3 Code under Settings → Sharing & access.`,
           );
           return;
       }
     } catch {
-      setError(gt("Could not connect to T3 Code."));
+      setError(gt`Could not connect to T3 Code.`);
     } finally {
       setBusy(null);
     }
@@ -122,7 +118,7 @@ export function OfficialAppSetup({ bridge }: { readonly bridge: DesktopOfficialA
     }
     setBusy(null);
     if (next.state === "not-running") {
-      setError(gt("T3 Code did not start in time. Open it yourself, then try again."));
+      setError(gt`T3 Code did not start in time. Open it yourself, then try again.`);
     }
   };
 

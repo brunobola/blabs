@@ -35,9 +35,7 @@ export function MenuStyleRow() {
     <SettingsRow
       {...searchableSetting("menu-style")}
       devicePreference
-      description={gt(
-        "How right-click menus look. Native uses your system's menus, with icons. In-app draws them inside the app, so they follow your theme.",
-      )}
+      description={gt`How right-click menus look. Native uses your system's menus, with icons. In-app draws them inside the app, so they follow your theme.`}
       control={
         <Select
           value={style}
@@ -45,7 +43,7 @@ export function MenuStyleRow() {
             if (next !== null) updateSettings({ themedContextMenus: themedContextMenusFor(next) });
           }}
         >
-          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Menu style")}>
+          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Menu style`}>
             <SelectValue>{(value: MenuStyle) => m(MENU_STYLE_LABELS[value])}</SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>

@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { type LimitPace, paceOf } from "@t3tools/shared/usageLimits";
 import { formatDuration } from "@t3tools/shared/usageLimitsCopy";
 import * as Schema from "effect/Schema";
-import { msg, useGT, useMessages } from "gt-react";
+import { msg, part, plural, useGT, useMessages, type Msg } from "gt-react";
 import { BotIcon, GaugeIcon, HandIcon } from "lucide-react";
 import { type MouseEvent, type ReactNode, useEffect } from "react";
 
@@ -46,14 +46,14 @@ export function useStatusBarEnabled() {
   return useLocalStorage(ENABLED_KEY, isBlabsDesktop, Schema.Boolean);
 }
 
-const PHASE_LABELS: Record<EnvironmentConnectionPhase, string> = {
-  connected: msg("Connected", { $context: "server connection state" }),
-  connecting: msg("Connecting", { $context: "server connection state" }),
-  reconnecting: msg("Reconnecting", { $context: "server connection state" }),
-  offline: msg("Offline", { $context: "server connection state" }),
-  available: msg("Available", { $context: "server connection state" }),
-  unsupported: msg("Unsupported", { $context: "server connection state" }),
-  error: msg("Connection error", { $context: "server connection state" }),
+const PHASE_LABELS: Record<EnvironmentConnectionPhase, string | Msg> = {
+  connected: msg({ context: "server connection state" })`Connected`,
+  connecting: msg({ context: "server connection state" })`Connecting`,
+  reconnecting: msg({ context: "server connection state" })`Reconnecting`,
+  offline: msg({ context: "server connection state" })`Offline`,
+  available: msg({ context: "server connection state" })`Available`,
+  unsupported: msg({ context: "server connection state" })`Unsupported`,
+  error: msg({ context: "server connection state" })`Connection error`,
 };
 
 const TONE_TEXT: Record<StatusTone, string> = {
@@ -131,7 +131,7 @@ function StatusBarContent() {
           label: m(STATUS_BAR_ITEM_LABELS[item]),
           checked: !hidden.has(item),
         })),
-        { id: "hide-bar", label: gt("Hide status bar"), separatorBefore: true },
+        { id: "hide-bar", label: gt`Hide status bar`, separatorBefore: true },
       ],
       { x: event.clientX, y: event.clientY },
       contextMenuSourceOf(event),
@@ -148,34 +148,26 @@ function StatusBarContent() {
 
   const connectionText =
     connection.total === 0
-      ? gt("Not connected")
+      ? gt`Not connected`
       : connection.total === 1
         ? connection.phase === "connected"
           ? (connection.label ?? "")
-          : gt("{environment} · {state}", {
-              environment: connection.label ?? "",
-              state: m(PHASE_LABELS[connection.phase ?? "offline"]),
-            })
-        : gt("{connected}/{total} connected", {
-            connected: connection.connected,
-            total: connection.total,
-          });
+          : gt`${{ environment: connection.label ?? "" }} · ${{ state: m(PHASE_LABELS[connection.phase ?? "offline"]) }}`
+        : gt`${{ connected: connection.connected }}/${{ total: connection.total }} connected`;
   const connectionTooltip =
     connection.total === 0
-      ? gt("No environment is connected. Click to add one.")
+      ? gt`No environment is connected. Click to add one.`
       : environments
-          .map((environment) =>
-            gt("{environment}: {state}", {
-              environment: environment.label,
-              state: m(PHASE_LABELS[environment.connection.phase]),
-            }),
+          .map(
+            (environment) =>
+              gt`${{ environment: environment.label }}: ${{ state: m(PHASE_LABELS[environment.connection.phase]) }}`,
           )
           .join("\n");
 
   return (
     <footer
       data-blabs-status-bar-root=""
-      aria-label={gt("Status bar")}
+      aria-label={gt`Status bar`}
       onContextMenu={(event) => void onContextMenu(event)}
       className="fixed inset-x-0 bottom-0 z-40 flex h-6 select-none items-center gap-1 overflow-hidden border-t border-sidebar-border bg-sidebar px-1.5 text-2xs leading-none text-muted-foreground tabular-nums"
     >
@@ -201,25 +193,21 @@ function StatusBarContent() {
           {activity.needsYou > 0 ? (
             <StatusButton
               tone="warning"
-              tooltip={gt("Open the oldest thread waiting for your answer or approval")}
+              tooltip={gt`Open the oldest thread waiting for your answer or approval`}
               onClick={() => openThread(activity.nextNeedsYou)}
             >
               <HandIcon aria-hidden className="size-3 shrink-0" />
-              {gt("{count, plural, one {{count} needs you} other {{count} need you}}", {
-                count: activity.needsYou,
-              })}
+              {gt`${plural({ count: activity.needsYou }, { one: part`${{ count: activity.needsYou }} needs you`, other: part`${{ count: activity.needsYou }} need you` })}`}
             </StatusButton>
           ) : null}
           {activity.working > 0 ? (
             <StatusButton
               tone="busy"
-              tooltip={gt("Open the most recently active working thread")}
+              tooltip={gt`Open the most recently active working thread`}
               onClick={() => openThread(activity.nextWorking)}
             >
               <BotIcon aria-hidden className="size-3 shrink-0" />
-              {gt("{count, plural, one {{count} agent working} other {{count} agents working}}", {
-                count: activity.working,
-              })}
+              {gt`${plural({ count: activity.working }, { one: part`${{ count: activity.working }} agent working`, other: part`${{ count: activity.working }} agents working` })}`}
             </StatusButton>
           ) : null}
         </>
@@ -228,11 +216,11 @@ function StatusBarContent() {
       {hidden.has("machine") || machine === "none" ? null : (
         <StatusButton
           tone={machine === "severe" ? "error" : "warning"}
-          tooltip={gt("CPU, memory or disk is under pressure, so agents may slow down.")}
+          tooltip={gt`CPU, memory or disk is under pressure, so agents may slow down.`}
           onClick={() => void navigate({ to: "/settings/diagnostics" })}
         >
           <GaugeIcon aria-hidden className="size-3 shrink-0" />
-          {machine === "severe" ? gt("Very high load") : gt("High load")}
+          {machine === "severe" ? gt`Very high load` : gt`High load`}
         </StatusButton>
       )}
       {hidden.has("usage")
@@ -248,10 +236,10 @@ function StatusBarContent() {
   );
 }
 
-const PACE_LABELS: Record<LimitPace, string> = {
-  ahead: msg("ahead of pace", { $context: "usage limit pace, after a percentage" }),
-  on: msg("on pace", { $context: "usage limit pace, after a percentage" }),
-  under: msg("under pace", { $context: "usage limit pace, after a percentage" }),
+const PACE_LABELS: Record<LimitPace, string | Msg> = {
+  ahead: msg({ context: "usage limit pace, after a percentage" })`ahead of pace`,
+  on: msg({ context: "usage limit pace, after a percentage" })`on pace`,
+  under: msg({ context: "usage limit pace, after a percentage" })`under pace`,
 };
 
 function UsageChipButton({ chip, onClick }: { chip: UsageChip; onClick: () => void }) {
@@ -268,9 +256,9 @@ function UsageChipButton({ chip, onClick }: { chip: UsageChip; onClick: () => vo
       const pace = paceOf(window.window, now);
       const reset = resetIn(window.resetsAt);
       return [
-        gt("{window}: {percent}% left", { window: window.label, percent: window.left }),
+        gt`${{ window: window.label }}: ${{ percent: window.left }}% left`,
         pace ? m(PACE_LABELS[pace]) : null,
-        reset ? gt("resets in {duration}", { duration: reset }) : null,
+        reset ? gt`resets in ${{ duration: reset }}` : null,
       ]
         .filter(Boolean)
         .join(" · ");
@@ -291,11 +279,9 @@ function UsageChipButton({ chip, onClick }: { chip: UsageChip; onClick: () => vo
           style={{ width: `${chip.left}%` }}
         />
       </span>
-      <span>{gt("{percent}% left", { percent: chip.left })}</span>
+      <span>{gt`${{ percent: chip.left }}% left`}</span>
       {chipReset ? (
-        <span className="text-muted-foreground">
-          {gt("resets in {duration}", { duration: chipReset })}
-        </span>
+        <span className="text-muted-foreground">{gt`resets in ${{ duration: chipReset }}`}</span>
       ) : null}
     </StatusButton>
   );

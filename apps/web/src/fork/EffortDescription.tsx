@@ -1,25 +1,23 @@
-import { msg, useMessages } from "gt-react";
+import { msg, useMessages, type Msg } from "gt-react";
 
 import "./modelPicker.css";
 
 // Fork-only. Says what the selected reasoning level trades off, under the levels. The provider's
 // own description wins; these cover the common levels that come without one.
-const LEVEL_DESCRIPTIONS: Readonly<Record<string, string>> = {
-  none: msg("No extra thinking · quickest", { $context: "reasoning effort level description" }),
-  minimal: msg("Barely thinks · very fast", { $context: "reasoning effort level description" }),
-  low: msg("Fastest replies · fewest tokens", { $context: "reasoning effort level description" }),
-  medium: msg("Balanced · a good default", { $context: "reasoning effort level description" }),
-  high: msg("Thinks longer · for harder tasks", { $context: "reasoning effort level description" }),
-  xhigh: msg("Deep reasoning · slower", { $context: "reasoning effort level description" }),
-  max: msg("Maximum depth · slow, uses the most tokens", {
-    $context: "reasoning effort level description",
-  }),
-  ultra: msg("Longest thinking · use sparingly", {
-    $context: "reasoning effort level description",
-  }),
+const LEVEL_DESCRIPTIONS: Readonly<Record<string, string | Msg>> = {
+  none: msg({ context: "reasoning effort level description" })`No extra thinking · quickest`,
+  minimal: msg({ context: "reasoning effort level description" })`Barely thinks · very fast`,
+  low: msg({ context: "reasoning effort level description" })`Fastest replies · fewest tokens`,
+  medium: msg({ context: "reasoning effort level description" })`Balanced · a good default`,
+  high: msg({ context: "reasoning effort level description" })`Thinks longer · for harder tasks`,
+  xhigh: msg({ context: "reasoning effort level description" })`Deep reasoning · slower`,
+  max: msg({
+    context: "reasoning effort level description",
+  })`Maximum depth · slow, uses the most tokens`,
+  ultra: msg({ context: "reasoning effort level description" })`Longest thinking · use sparingly`,
 };
 
-function effortLevelDescriptionMessage(levelId: string): string | null {
+function effortLevelDescriptionMessage(levelId: string): string | Msg | null {
   return LEVEL_DESCRIPTIONS[levelId.toLowerCase()] ?? null;
 }
 

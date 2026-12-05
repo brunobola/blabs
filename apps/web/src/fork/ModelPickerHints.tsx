@@ -34,24 +34,24 @@ export function ModelPickerHints(props: {
   );
   const next = shortcutLabelForCommand(keybindings, "modelPicker.nextProvider", pickerContext);
   const hints: ReadonlyArray<{ keys: ReadonlyArray<string>; label: string }> = [
-    { keys: ["↑", "↓"], label: gt("Move", { $context: "keyboard hint: move the highlight" }) },
-    { keys: ["↵"], label: gt("Choose", { $context: "keyboard hint: pick the highlighted model" }) },
+    { keys: ["↑", "↓"], label: gt({ context: "keyboard hint: move the highlight" })`Move` },
+    { keys: ["↵"], label: gt({ context: "keyboard hint: pick the highlighted model" })`Choose` },
     ...(props.multiple
-      ? [{ keys: ["⇧", "↵"], label: gt("Add", { $context: "keyboard hint: add another model" }) }]
+      ? [{ keys: ["⇧", "↵"], label: gt({ context: "keyboard hint: add another model" })`Add` }]
       : []),
     ...(props.docked
-      ? [{ keys: ["→"], label: gt("Effort", { $context: "keyboard hint: go to effort levels" }) }]
+      ? [{ keys: ["→"], label: gt({ context: "keyboard hint: go to effort levels" })`Effort` }]
       : []),
     // Long chords such as Ctrl+Shift+Up would not fit on one line beside the other hints.
     ...(previous && next && previous.length + next.length <= MAX_PROVIDER_KEYS_LENGTH
       ? [
           {
             keys: [previous, next],
-            label: gt("Provider", { $context: "keyboard hint: switch provider tab" }),
+            label: gt({ context: "keyboard hint: switch provider tab" })`Provider`,
           },
         ]
       : []),
-    { keys: ["Esc"], label: gt("Close", { $context: "keyboard hint: close the picker" }) },
+    { keys: ["Esc"], label: gt({ context: "keyboard hint: close the picker" })`Close` },
   ];
   return (
     <div

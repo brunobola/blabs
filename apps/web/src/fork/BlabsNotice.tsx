@@ -10,9 +10,7 @@ function BlabsNoticeText() {
   const gt = useGT();
   return (
     <>
-      {gt(
-        "Blabs is an unofficial fork of T3 Code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.",
-      )}{" "}
+      {gt`Blabs is an unofficial fork of T3 Code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.`}{" "}
       <T>
         Built on the open-source{" "}
         <a
@@ -33,7 +31,7 @@ function BlabsAboutRows() {
   const gt = useGT();
   return (
     <SettingsSection id="blabs" title={BLABS_APP_NAME}>
-      <SettingsRow title={gt("Unofficial fork")} description={<BlabsNoticeText />} />
+      <SettingsRow title={gt`Unofficial fork`} description={<BlabsNoticeText />} />
     </SettingsSection>
   );
 }

@@ -58,10 +58,8 @@ function OpenOfficialApp({
     toastManager.add(
       stackedThreadToast({
         type: "error",
-        title: gt("T3 Code did not start"),
-        description: gt("Open T3 Code yourself; {app} reconnects once it is running.", {
-          app: BLABS_APP_NAME,
-        }),
+        title: gt`T3 Code did not start`,
+        description: gt`Open T3 Code yourself; ${{ app: BLABS_APP_NAME }} reconnects once it is running.`,
       }),
     );
   };

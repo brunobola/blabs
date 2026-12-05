@@ -6,7 +6,7 @@ import type {
   SessionManagerTerminalFlow,
 } from "@t3tools/contracts";
 import { CheckIcon, CopyIcon, TerminalIcon, TriangleAlertIcon } from "lucide-react";
-import { T, useGT, Var } from "gt-react";
+import { part, plural, T, useGT, Var } from "gt-react";
 import { useState } from "react";
 
 import {
@@ -60,9 +60,7 @@ export function HistoryImportSettings() {
       <SettingsPageContainer>
         <Alert variant="info">
           <AlertDescription>
-            {gt("History import is only available in the {app} desktop app.", {
-              app: BLABS_APP_NAME,
-            })}
+            {gt`History import is only available in the ${{ app: BLABS_APP_NAME }} desktop app.`}
           </AlertDescription>
         </Alert>
       </SettingsPageContainer>
@@ -102,20 +100,20 @@ export function HistoryImportSettings() {
     if (result?.kind === "opened") {
       toastManager.add({
         type: "success",
-        title: gt("t3sm opened in a terminal window"),
-        description: gt("Come back and refresh this page when it is done."),
+        title: gt`t3sm opened in a terminal window`,
+        description: gt`Come back and refresh this page when it is done.`,
       });
     } else if (result?.kind === "unsupported") {
       toastManager.add({
         type: "info",
-        title: gt("Open a terminal and run {command}", { command: result.command }),
+        title: gt`Open a terminal and run ${{ command: result.command }}`,
       });
     } else if (result?.kind === "not-installed") {
       query.refresh();
     } else {
       toastManager.add({
         type: "error",
-        title: gt("Could not open a terminal"),
+        title: gt`Could not open a terminal`,
         ...(result?.kind === "failed" ? { description: result.detail } : {}),
       });
     }
@@ -141,7 +139,7 @@ export function HistoryImportSettings() {
         </T>
       </p>
 
-      <SettingsSection id="history-import" title={gt("Status")} headerAction={refreshButton}>
+      <SettingsSection id="history-import" title={gt`Status`} headerAction={refreshButton}>
         {state === null ? (
           query.error ? (
             <div className="p-3 sm:p-4">
@@ -150,7 +148,7 @@ export function HistoryImportSettings() {
               </Alert>
             </div>
           ) : (
-            <SettingsRow title={gt("Asking t3sm…")} control={<Spinner size="sm" tone="muted" />} />
+            <SettingsRow title={gt`Asking t3sm…`} control={<Spinner size="sm" tone="muted" />} />
           )
         ) : state.kind === "not-installed" ? (
           <NotInstalledRow installCommand={state.installCommand} />
@@ -171,10 +169,10 @@ export function HistoryImportSettings() {
       </SettingsSection>
 
       {state?.kind === "ready" ? (
-        <SettingsSection title={gt("Import")}>
+        <SettingsSection title={gt`Import`}>
           <SettingsRow
-            title={gt("Preview import")}
-            description={gt("Counts what t3sm would bring in. Nothing changes in T3 Code.")}
+            title={gt`Preview import`}
+            description={gt`Counts what t3sm would bring in. Nothing changes in T3 Code.`}
             control={
               <Button
                 size="sm"
@@ -190,10 +188,8 @@ export function HistoryImportSettings() {
             {planResult ? <RunResult result={planResult} /> : null}
           </SettingsRow>
           <SettingsRow
-            title={gt("Import now")}
-            description={gt(
-              "Imports the sessions that are new since the last sync. For the first import of a large history, use Guided setup.",
-            )}
+            title={gt`Import now`}
+            description={gt`Imports the sessions that are new since the last sync. For the first import of a large history, use Guided setup.`}
             control={
               <Button size="sm" disabled={busy} onClick={() => void openConfirm("sync")}>
                 {running === "sync" ? <Spinner size="sm" tone="muted" /> : null}
@@ -202,10 +198,8 @@ export function HistoryImportSettings() {
             }
           />
           <SettingsRow
-            title={gt("Organize")}
-            description={gt(
-              "Tidies the imported history: archives automated chats, gives readable titles and pins recent projects. You see the changes first.",
-            )}
+            title={gt`Organize`}
+            description={gt`Tidies the imported history: archives automated chats, gives readable titles and pins recent projects. You see the changes first.`}
             control={
               <Button
                 size="sm"
@@ -219,10 +213,8 @@ export function HistoryImportSettings() {
             }
           />
           <SettingsRow
-            title={gt("Guided setup")}
-            description={gt(
-              "Opens t3sm's step-by-step setup in a terminal window: accounts, your decisions, a pilot project and the first full import.",
-            )}
+            title={gt`Guided setup`}
+            description={gt`Opens t3sm's step-by-step setup in a terminal window: accounts, your decisions, a pilot project and the first full import.`}
             control={
               <Button size="sm" variant="outline" onClick={() => void openTerminal("setup")}>
                 <TerminalIcon />
@@ -302,8 +294,8 @@ function NotInstalledRow({ installCommand }: { readonly installCommand: string }
   const { copyToClipboard, isCopied } = useCopyToClipboard();
   return (
     <SettingsRow
-      title={gt("t3sm is not installed")}
-      description={gt("Install it once with npm (Node.js 22.18 or newer), then refresh this page.")}
+      title={gt`t3sm is not installed`}
+      description={gt`Install it once with npm (Node.js 22.18 or newer), then refresh this page.`}
       status={<code className="font-mono text-foreground">{installCommand}</code>}
       control={
         <Button size="sm" variant="outline" onClick={() => copyToClipboard(installCommand)}>
@@ -342,75 +334,61 @@ function StatusRows({
     );
   const watcherText =
     status.watcher === "running"
-      ? gt("The background watcher is running and imports new sessions as you work.")
+      ? gt`The background watcher is running and imports new sessions as you work.`
       : status.watcher === "stale"
-        ? gt("The background watcher runs an older t3sm and needs a restart.")
+        ? gt`The background watcher runs an older t3sm and needs a restart.`
         : status.watcher === "stopped"
-          ? gt("The background watcher is not running.")
-          : gt("Not set up. A background watcher can import new sessions as you work.");
+          ? gt`The background watcher is not running.`
+          : gt`Not set up. A background watcher can import new sessions as you work.`;
 
   return (
     <>
       <SettingsRow
-        title={gt("Installed")}
+        title={gt`Installed`}
         description={
-          version
-            ? gt("t3sm {version}", { version })
-            : gt("t3sm is installed, but did not report its version.")
+          version ? gt`t3sm ${{ version }}` : gt`t3sm is installed, but did not report its version.`
         }
         status={
           status.updateAvailable
-            ? gt("{version} is available. Run t3sm update in a terminal.", {
-                version: status.updateAvailable,
-              })
+            ? gt`${{ version: status.updateAvailable }} is available. Run t3sm update in a terminal.`
             : undefined
         }
       />
       <SettingsRow
-        title={gt("Official T3 Code app")}
+        title={gt`Official T3 Code app`}
         description={
           status.officialAppRunning === false
-            ? gt(
-                "Open T3 Code to import. t3sm works through its server, and Blabs has none of its own.",
-              )
+            ? gt`Open T3 Code to import. t3sm works through its server, and Blabs has none of its own.`
             : status.officialAppRunning === true
               ? status.officialAppVersion
-                ? gt("Version {version}. Imports go to its server, which Blabs shares.", {
-                    version: status.officialAppVersion,
-                  })
-                : gt("Imports go to its server, which Blabs shares.")
-              : gt("Known once t3sm has run on this machine.")
+                ? gt`Version ${{ version: status.officialAppVersion }}. Imports go to its server, which Blabs shares.`
+                : gt`Imports go to its server, which Blabs shares.`
+              : gt`Known once t3sm has run on this machine.`
         }
         control={officialApp}
       />
       {status.ran ? (
         <SettingsRow
-          title={gt("Last sync")}
+          title={gt`Last sync`}
           description={
             status.lastSync
-              ? gt("{time} ({outcome})", {
-                  time: formatFullTimestamp(status.lastSync.at, timestampFormat),
-                  outcome: status.lastSync.outcome,
-                })
-              : gt("Never")
+              ? gt`${{ time: formatFullTimestamp(status.lastSync.at, timestampFormat) }} (${{ outcome: status.lastSync.outcome }})`
+              : gt`Never`
           }
           status={
             status.pendingImports !== null && status.pendingImports > 0
-              ? gt(
-                  "{count, plural, one {{count} session waits to be imported} other {{count} sessions wait to be imported}}",
-                  { count: status.pendingImports },
-                )
+              ? gt`${plural({ count: status.pendingImports }, { one: part`${{ count: status.pendingImports }} session waits to be imported`, other: part`${{ count: status.pendingImports }} sessions wait to be imported` })}`
               : undefined
           }
         />
       ) : (
         <SettingsRow
-          title={gt("Not set up yet")}
-          description={gt("t3sm has not run on this machine. Start with Guided setup.")}
+          title={gt`Not set up yet`}
+          description={gt`t3sm has not run on this machine. Start with Guided setup.`}
         />
       )}
       <SettingsRow
-        title={gt("Automatic sync")}
+        title={gt`Automatic sync`}
         description={watcherText}
         control={
           <Button size="sm" variant="outline" onClick={() => void onOpenTerminal("watch")}>
@@ -420,7 +398,7 @@ function StatusRows({
         }
       />
       {status.items.length > 0 ? (
-        <SettingsRow title={gt("From t3sm")}>
+        <SettingsRow title={gt`From t3sm`}>
           <ul className="space-y-2 pb-2">
             {status.items.map((item) => (
               <li key={`${item.text}:${item.command ?? ""}`} className="flex gap-2 text-xs">
@@ -450,26 +428,12 @@ function StatusRows({
 function PlanCounts({ plan }: { readonly plan: SessionManagerPlanSummary }) {
   const gt = useGT();
   const lines = [
-    gt("{count, plural, one {{count} session to import} other {{count} sessions to import}}", {
-      count: plan.toImport,
-    }),
-    gt(
-      "{count, plural, one {{count} session to convert from OpenCode} other {{count} sessions to convert from OpenCode}}",
-      { count: plan.toConvert },
-    ),
-    gt(
-      "{count, plural, one {{count} session already in T3 Code} other {{count} sessions already in T3 Code}}",
-      { count: plan.alreadyInT3 },
-    ),
-    gt("{count, plural, one {{count} session skipped} other {{count} sessions skipped}}", {
-      count: plan.skipped,
-    }),
-    gt("{count, plural, one {{count} new project} other {{count} new projects}}", {
-      count: plan.projectsToCreate,
-    }),
-    gt("{count, plural, one {{count} new Claude account} other {{count} new Claude accounts}}", {
-      count: plan.accountsToCreate,
-    }),
+    gt`${plural({ count: plan.toImport }, { one: part`${{ count: plan.toImport }} session to import`, other: part`${{ count: plan.toImport }} sessions to import` })}`,
+    gt`${plural({ count: plan.toConvert }, { one: part`${{ count: plan.toConvert }} session to convert from OpenCode`, other: part`${{ count: plan.toConvert }} sessions to convert from OpenCode` })}`,
+    gt`${plural({ count: plan.alreadyInT3 }, { one: part`${{ count: plan.alreadyInT3 }} session already in T3 Code`, other: part`${{ count: plan.alreadyInT3 }} sessions already in T3 Code` })}`,
+    gt`${plural({ count: plan.skipped }, { one: part`${{ count: plan.skipped }} session skipped`, other: part`${{ count: plan.skipped }} sessions skipped` })}`,
+    gt`${plural({ count: plan.projectsToCreate }, { one: part`${{ count: plan.projectsToCreate }} new project`, other: part`${{ count: plan.projectsToCreate }} new projects` })}`,
+    gt`${plural({ count: plan.accountsToCreate }, { one: part`${{ count: plan.accountsToCreate }} new Claude account`, other: part`${{ count: plan.accountsToCreate }} new Claude accounts` })}`,
   ];
   return (
     <div className="space-y-2 pb-2 text-xs">
@@ -480,10 +444,7 @@ function PlanCounts({ plan }: { readonly plan: SessionManagerPlanSummary }) {
       </ul>
       {plan.decisionsPending > 0 ? (
         <p className="text-warning-foreground">
-          {gt(
-            "{count, plural, one {{count} session waits for your decision. Guided setup asks.} other {{count} sessions wait for your decision. Guided setup asks.}}",
-            { count: plan.decisionsPending },
-          )}
+          {gt`${plural({ count: plan.decisionsPending }, { one: part`${{ count: plan.decisionsPending }} session waits for your decision. Guided setup asks.`, other: part`${{ count: plan.decisionsPending }} sessions wait for your decision. Guided setup asks.` })}`}
         </p>
       ) : null}
     </div>

@@ -11,20 +11,20 @@ import {
   worstHostPressureLevel,
 } from "@t3tools/contracts";
 import { providersWithLimits, remainingPercent } from "@t3tools/shared/usageLimits";
-import { msg } from "gt-react";
+import { msg, type Msg } from "gt-react";
 
-import { resolveSidebarThreadStatus } from "~/components/Sidebar.logic";
+import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 
 // Fork-only. Everything here reads state the server already pushes; nothing polls.
 
 export const STATUS_BAR_ITEMS = ["connection", "agents", "usage", "machine"] as const;
 export type StatusBarItem = (typeof STATUS_BAR_ITEMS)[number];
 
-export const STATUS_BAR_ITEM_LABELS: Record<StatusBarItem, string> = {
-  connection: msg("Connection", { $context: "status bar item: server connection" }),
-  agents: msg("Agents", { $context: "status bar item: running agents" }),
-  usage: msg("Usage left", { $context: "status bar item: provider usage limits" }),
-  machine: msg("Machine load", { $context: "status bar item: CPU and memory pressure" }),
+export const STATUS_BAR_ITEM_LABELS: Record<StatusBarItem, string | Msg> = {
+  connection: msg({ context: "status bar item: server connection" })`Connection`,
+  agents: msg({ context: "status bar item: running agents" })`Agents`,
+  usage: msg({ context: "status bar item: provider usage limits" })`Usage left`,
+  machine: msg({ context: "status bar item: CPU and memory pressure" })`Machine load`,
 };
 
 export type StatusTone = "ok" | "busy" | "warning" | "error" | "idle";
@@ -100,7 +100,7 @@ export function agentActivityKey(threads: ReadonlyArray<EnvironmentThreadShell>)
   for (const thread of threads) {
     if (thread.archivedAt !== null || thread.deletedAt !== null) continue;
     if (!isListedThreadLineage(thread.lineage)) continue;
-    const status = resolveSidebarThreadStatus(thread);
+    const status = resolveThreadListStatus(thread);
     if (NEEDS_YOU.has(status)) {
       needsYou += 1;
       if (nextNeedsYou === null || thread.updatedAt < nextNeedsYou.updatedAt) nextNeedsYou = thread;
