@@ -815,8 +815,10 @@ export function ThemeLibrary({
       })}
       {environmentThemes
         .filter(
-          // Saved themes win id resolution; show only their card to avoid duplicate keys.
-          (environmentTheme) => !customThemes.some((theme) => theme.id === environmentTheme.id),
+          // Built-in and saved themes win id resolution; show only their card to avoid duplicate keys.
+          (environmentTheme) =>
+            !MAINTAINER_THEMES.some((theme) => theme.id === environmentTheme.id) &&
+            !customThemes.some((theme) => theme.id === environmentTheme.id),
         )
         .map((environmentTheme) => (
           <ThemeLibraryCard
