@@ -172,7 +172,7 @@ function ThemeLibraryCard({
           onClick={onUse}
           onContextMenu={(event) =>
             openThemeCardMenu(event, {
-              use: onUse,
+              use: cardModes.every((mode) => activeModes.includes(mode)) ? undefined : onUse,
               duplicate: onDuplicate,
               edit: onEdit,
               export: onDownload,
