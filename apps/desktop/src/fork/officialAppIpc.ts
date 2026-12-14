@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Electron's trashItem is promise-based; the folder helper stays plain.
+// oxlint-disable effecttsgo/node-builtin-import -- Electron's trashItem is promise-based; the folder helper stays plain.
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 

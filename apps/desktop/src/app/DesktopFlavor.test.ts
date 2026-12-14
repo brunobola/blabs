@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- prepareDesktopFlavor runs before Effect and writes with node:fs.
+// oxlint-disable effecttsgo/node-builtin-import -- prepareDesktopFlavor runs before Effect and writes with node:fs.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";

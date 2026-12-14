@@ -1275,13 +1275,6 @@ export function updateThemeColorFamily(
   }
 }
 
-// Fork-only: the BolaLabs themes in Blabs (empty elsewhere).
-export const BLABS_BUILT_IN_THEMES = BLABS_BUILT_IN_THEME_FILES.map((file) => parseThemeFile(file));
-const BUILT_IN_THEME_DEFINITIONS: ReadonlyArray<ThemeDefinition> = [
-  ...BUILT_IN_THEMES,
-  ...BLABS_BUILT_IN_THEMES,
-];
-
 export function getThemeDefinition(theme: ThemePreference): ThemeDefinition | null {
   const themeId = themeIdFromPreference(theme);
   return (
@@ -1932,3 +1925,11 @@ export function resolveThemeHalf(
 ): ThemePreference {
   return halves?.[appearance] ?? theme;
 }
+
+// Fork-only: the BolaLabs themes in Blabs (empty elsewhere). Last, so
+// parseThemeFile runs after every constant it reads is initialized.
+export const BLABS_BUILT_IN_THEMES = BLABS_BUILT_IN_THEME_FILES.map((file) => parseThemeFile(file));
+const BUILT_IN_THEME_DEFINITIONS: ReadonlyArray<ThemeDefinition> = [
+  ...BUILT_IN_THEMES,
+  ...BLABS_BUILT_IN_THEMES,
+];

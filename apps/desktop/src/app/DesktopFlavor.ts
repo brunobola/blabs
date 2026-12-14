@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Runs before the Effect runtime exists: config reads the env it sets.
+// oxlint-disable effecttsgo/node-builtin-import -- Runs before the Effect runtime exists: config reads the env it sets.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
