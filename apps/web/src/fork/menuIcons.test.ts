@@ -2,9 +2,12 @@ import type { ContextMenuItem } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import { buildBulkTitleRegenerationContextMenuItem } from "../components/Sidebar.logic";
-import { buildThreadActionMenuItems } from "../components/threadActionMenu.logic";
+import {
+  buildSidebarThreadMenuItems,
+  buildThreadActionMenuItems,
+} from "../components/threadActionMenu.logic";
 import { FORK_MENU_ICON_PATHS } from "./menuIconPaths";
-import { MENU_ITEM_ICONS, withForkMenuIcons } from "./menuIcons";
+import { forkMenuIcon, MENU_ITEM_ICONS, withForkMenuIcons } from "./menuIcons";
 
 const iconsOf = (items: readonly ContextMenuItem<string>[]) =>
   items.map((item) => [item.id, item.icon ?? null]);
@@ -17,7 +20,9 @@ const multiSelectMenu: ContextMenuItem<string>[] = [
     id: "snooze",
     label: "Snooze (2)",
     children: [
-      { id: "snooze:tomorrow", label: "Tomorrow", detail: "9:00" },
+      { id: "snooze:after:60", label: "In 1 hour", detail: "23:50" },
+      { id: "snooze:at:tomorrow:09:00", label: "Tomorrow", detail: "9:00" },
+      { id: "snooze:indefinite", label: "Indefinitely" },
       { id: "snooze:custom", label: "Custom…", separatorBefore: true },
     ],
   },
@@ -27,7 +32,7 @@ const multiSelectMenu: ContextMenuItem<string>[] = [
 ];
 
 describe("withForkMenuIcons", () => {
-  it("gives every row of the multi-select menu an icon and leaves the snooze presets alone", () => {
+  it("gives every row of the multi-select menu and its snooze presets an icon", () => {
     const menu = withForkMenuIcons(multiSelectMenu, true);
     expect(iconsOf(menu)).toEqual([
       ["unpin", "pin-off"],
@@ -37,7 +42,12 @@ describe("withForkMenuIcons", () => {
       ["mark-unread", "mail-open"],
       ["delete", "trash"],
     ]);
-    expect(menu[2]!.children).toEqual(multiSelectMenu[2]!.children);
+    expect(iconsOf(menu[2]!.children!)).toEqual([
+      ["snooze:after:60", "timer"],
+      ["snooze:at:tomorrow:09:00", "calendar"],
+      ["snooze:indefinite", "infinity"],
+      ["snooze:custom", "calendar-clock"],
+    ]);
   });
 
   it("completes the project folder menu, whose upstream rows are half iconed", () => {
@@ -89,21 +99,23 @@ describe("withForkMenuIcons", () => {
   it("names only icons the menus can draw", () => {
     // contextMenuFallback.ts's own set; the fork adds the rest in menuIconPaths.ts.
     const upstream = new Set(
-      "archive check timer chevron-right circle-check clock pencil copy folder git-branch hash mail-open message-square message-square-plus pin pin-off refresh-cw settings user-plus monitor-up folder-plus folder-tree text-search trash".split(
+      "archive check timer chevron-right circle-check clock pencil copy folder git-branch hash list-tree mail-open message-square message-square-plus pin pin-off refresh-cw settings ungroup user-plus monitor-up folder-plus folder-tree text-search trash".split(
         " ",
       ),
     );
-    const missing = [...MENU_ITEM_ICONS.values()].filter(
+    const prefixed = ["snooze:after:60", "snooze:at:today:18:00", "group:g1"].map(
+      (id) => forkMenuIcon(id) ?? id,
+    );
+    const missing = [...MENU_ITEM_ICONS.values(), ...prefixed].filter(
       (name) => !upstream.has(name) && !(name in FORK_MENU_ICON_PATHS),
     );
     expect(missing).toEqual([]);
   });
 
-  it("keeps upstream's own icons and checkable rows", () => {
+  it("keeps upstream's own icons and checkable rows, and fills the snooze submenu", () => {
     const threadMenu = buildThreadActionMenuItems({
       canOperate: true,
       branch: "main",
-      projectFilter: null,
       isPinned: false,
       isSettled: false,
       autoSettleEnabled: true,
@@ -121,7 +133,42 @@ describe("withForkMenuIcons", () => {
       },
       snoozePresets: [],
     });
-    expect(withForkMenuIcons(threadMenu, true)).toEqual(threadMenu);
+    const menu = withForkMenuIcons(threadMenu, true);
+    expect(iconsOf(menu)).toEqual(iconsOf(threadMenu));
+    expect(menu.find((item) => item.id === "auto-settle")?.children).toEqual(
+      threadMenu.find((item) => item.id === "auto-settle")?.children,
+    );
+    expect(iconsOf(menu.find((item) => item.id === "snooze")!.children!)).toEqual([
+      ["snooze:custom", "calendar-clock"],
+    ]);
+  });
+
+  it("completes the sidebar thread menu, which upstream draws as text only", () => {
+    const sidebarMenu = buildSidebarThreadMenuItems({
+      canOperate: true,
+      canPopout: true,
+      grouped: true,
+      branch: "main",
+      isPinned: false,
+      isSettled: false,
+      isSnoozed: false,
+      canSnoozeNow: true,
+      isRegeneratingTitle: false,
+      isRunning: false,
+      hasCompletedRun: true,
+      supports: { settlement: true, snooze: true, pinning: true, titleRegeneration: true },
+      snoozePresets: [{ id: "after:60", label: "In 1 hour", whenLabel: "23:50", snoozedUntil: "" }],
+      canShareWithGuest: true,
+      canContinueElsewhere: true,
+      canMoveWorkspace: true,
+      confirmsDelete: true,
+    });
+    const unfilled = (items: readonly ContextMenuItem<string>[]): string[] =>
+      items.flatMap((item) => [
+        ...(item.icon === undefined && typeof item.checked !== "boolean" ? [item.id] : []),
+        ...unfilled(item.children ?? []),
+      ]);
+    expect(unfilled(withForkMenuIcons(sidebarMenu, true))).toEqual([]);
   });
 
   it("changes nothing outside Blabs", () => {

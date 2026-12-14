@@ -174,4 +174,32 @@ export const FORK_MENU_ICON_PATHS: Record<
     { tag: "line", attrs: { x1: "22", x2: "16", y1: "9", y2: "15" } },
     { tag: "line", attrs: { x1: "16", x2: "22", y1: "9", y2: "15" } },
   ],
+  calendar: [
+    { tag: "path", attrs: { d: "M8 2v4" } },
+    { tag: "path", attrs: { d: "M16 2v4" } },
+    { tag: "rect", attrs: { width: "18", height: "18", x: "3", y: "4", rx: "2" } },
+    { tag: "path", attrs: { d: "M3 10h18" } },
+  ],
+  "calendar-clock": [
+    { tag: "path", attrs: { d: "M16 14v2.2l1.6 1" } },
+    { tag: "path", attrs: { d: "M16 2v4" } },
+    { tag: "path", attrs: { d: "M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5" } },
+    { tag: "path", attrs: { d: "M3 10h5" } },
+    { tag: "path", attrs: { d: "M8 2v4" } },
+    { tag: "circle", attrs: { cx: "16", cy: "16", r: "6" } },
+  ],
+  infinity: [
+    { tag: "path", attrs: { d: "M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8" } },
+  ],
+  // Upstream names these for the thread menu but has no drawing for them.
+  "square-arrow-out-up-right": [
+    { tag: "path", attrs: { d: "M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" } },
+    { tag: "path", attrs: { d: "m21 3-9 9" } },
+    { tag: "path", attrs: { d: "M15 3h6v6" } },
+  ],
+  "square-arrow-down-left": [
+    { tag: "rect", attrs: { width: "18", height: "18", x: "3", y: "3", rx: "2" } },
+    { tag: "path", attrs: { d: "m16 8-8 8" } },
+    { tag: "path", attrs: { d: "M16 16H8V8" } },
+  ],
 };
