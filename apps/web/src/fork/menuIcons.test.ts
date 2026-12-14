@@ -62,7 +62,7 @@ describe("withForkMenuIcons", () => {
     );
     expect(iconsOf(menu)).toEqual([
       ["new-thread", "message-square-plus"],
-      ["copy-path", "copy"],
+      ["copy-path", "folder"],
       ["pin", "pin"],
       ["project-settings", "settings"],
     ]);

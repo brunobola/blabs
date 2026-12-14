@@ -1,4 +1,4 @@
-// oxlint-disable t3code/no-mock-soup-in-tests -- Fork test written before upstream banned mocks; it stubs the Blabs flavor flag and Electron, which have no in-memory layer.
+// oxlint-disable t3code/no-mock-soup-in-tests -- Fork test from before upstream banned mocks: stubs pairing, the connect command and the environment list.
 import type { DesktopOfficialAppBridge, OfficialAppStatus } from "@t3tools/contracts";
 import { EnvironmentId } from "@t3tools/contracts";
 import { AsyncResult } from "effect/reactivity";

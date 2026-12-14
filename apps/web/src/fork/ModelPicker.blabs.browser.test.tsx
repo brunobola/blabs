@@ -1,4 +1,4 @@
-// oxlint-disable t3code/no-mock-soup-in-tests -- Fork test written before upstream banned mocks; it stubs the Blabs flavor flag and Electron, which have no in-memory layer.
+// oxlint-disable t3code/no-mock-soup-in-tests -- Fork test from before upstream banned mocks: forces the Blabs desktop flag and stubs the stored recent models.
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";

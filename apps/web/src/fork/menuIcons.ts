@@ -8,7 +8,7 @@ import { isBlabsDesktop } from "./blabs";
 // menu (rasterized in localApi.ts) draw, so upstream's menu builders stay untouched.
 export const MENU_ITEM_ICONS: ReadonlyMap<string, string> = new Map([
   ["new-thread", "message-square-plus"],
-  ["copy-path", "copy"],
+  ["copy-path", "folder"],
   ["pin", "pin"],
   ["unpin", "pin-off"],
   ["settle", "circle-check"],
@@ -18,7 +18,7 @@ export const MENU_ITEM_ICONS: ReadonlyMap<string, string> = new Map([
   ["regenerate-title", "refresh-cw"],
   ["mark-unread", "mail-open"],
   ["delete", "trash"],
-  // The sidebar thread menu, which upstream draws as text only; icons match its header menu.
+  // The sidebar thread menu, which upstream draws as text only; icons follow its header menu.
   ["organize", "list-tree"],
   ["group", "list-tree"],
   ["groups", "list-tree"],
