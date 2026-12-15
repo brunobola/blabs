@@ -276,6 +276,7 @@ import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
+import { ProjectScopeClearButton } from "../fork/ProjectScopeClearButton";
 import {
   composerDraftHasUserContent,
   DraftId,
@@ -3597,19 +3598,25 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             <SidebarThreadHeader
               hasProjects={projectGroups.length > 0}
               projectScope={
-                <SidebarProjectScopeMenu
-                  scopeGroups={scopeGroups}
-                  scopedProjectGroups={scopedProjectGroups}
-                  projectScopeKeys={projectScopeKeys}
-                  showProjectEnvironments={showProjectEnvironments}
-                  primaryEnvironmentId={primaryEnvironmentId}
-                  environmentMachineById={environmentMachineById}
-                  keybindings={keybindings}
-                  onSetProjectScopeKeys={setProjectScopeKeys}
-                  onToggleProjectScopeKey={toggleProjectScopeKey}
-                  onOpenProjectSettings={openProjectSettings}
-                  onOpenAddProject={openAddProjectCommandPalette}
-                />
+                <>
+                  <SidebarProjectScopeMenu
+                    scopeGroups={scopeGroups}
+                    scopedProjectGroups={scopedProjectGroups}
+                    projectScopeKeys={projectScopeKeys}
+                    showProjectEnvironments={showProjectEnvironments}
+                    primaryEnvironmentId={primaryEnvironmentId}
+                    environmentMachineById={environmentMachineById}
+                    keybindings={keybindings}
+                    onSetProjectScopeKeys={setProjectScopeKeys}
+                    onToggleProjectScopeKey={toggleProjectScopeKey}
+                    onOpenProjectSettings={openProjectSettings}
+                    onOpenAddProject={openAddProjectCommandPalette}
+                  />
+                  <ProjectScopeClearButton
+                    active={projectScopeKeys.length > 0}
+                    onClear={() => setProjectScopeKeys([])}
+                  />
+                </>
               }
               onNewThread={handleNewThreadClick}
               newThreadDisabled={projects.length === 0}
