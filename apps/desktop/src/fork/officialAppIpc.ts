@@ -14,6 +14,7 @@ import * as Schema from "effect/Schema";
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import * as DesktopIpc from "../ipc/DesktopIpc.ts";
 import { makeIpcMethod } from "../ipc/DesktopIpc.ts";
+import * as InAppEditMenu from "./inAppEditMenu.ts";
 import * as OfficialApp from "./OfficialApp.ts";
 import {
   BLABS_APP_NAME,
@@ -98,5 +99,7 @@ export const installOfficialAppIpc = Effect.fn("desktop.ipc.officialApp.install"
     yield* ipc.handle(createPairing);
     yield* ipc.handle(listThemes);
     yield* ipc.handle(trashTheme);
+    yield* ipc.handle(InAppEditMenu.setEnabled);
+    yield* ipc.handle(InAppEditMenu.choose);
   }).pipe(Effect.provide(OfficialApp.layer));
 });

@@ -56,7 +56,7 @@ import { copyContextMenuImage } from "./ContextMenuImage.ts";
 import { installMainWindowRemoteRequestHeaderPolicy } from "./RemoteRequestHeaders.ts";
 import { resolveSpellCheckerLanguages } from "./SpellCheckerLanguages.ts";
 import { holdBackgroundThrottlingOff } from "./backgroundThrottling.ts";
-import { installInAppEditMenu, showInAppEditMenu } from "../fork/inAppEditMenu.ts";
+import { showInAppEditMenu } from "../fork/inAppEditMenu.ts";
 
 const WINDOWS_TITLEBAR_HEIGHT = 40;
 
@@ -689,7 +689,6 @@ export const make = Effect.gen(function* () {
     });
 
     const contextMenuContents = new WeakSet<Electron.WebContents>();
-    installInAppEditMenu();
     const installContextMenu = (
       ownerWindow: Electron.BrowserWindow,
       contents: Electron.WebContents,

@@ -42,7 +42,7 @@ export function forkOfficialAppBridge(ipcRenderer: IpcRenderer): {
     trashInstalledTheme: (themeId) => ipcRenderer.invoke(OFFICIAL_APP_TRASH_THEME_CHANNEL, themeId),
   };
   const forkEditMenu: DesktopForkEditMenuBridge = {
-    setEnabled: (enabled) => ipcRenderer.send(EDIT_MENU_ENABLED_CHANNEL, enabled),
+    setEnabled: (enabled) => void ipcRenderer.invoke(EDIT_MENU_ENABLED_CHANNEL, enabled),
     onShow: (listener) => {
       const wrappedListener = (_event: unknown, request: ForkEditMenuRequest) => listener(request);
       ipcRenderer.on(EDIT_MENU_SHOW_CHANNEL, wrappedListener);
@@ -50,7 +50,8 @@ export function forkOfficialAppBridge(ipcRenderer: IpcRenderer): {
         ipcRenderer.removeListener(EDIT_MENU_SHOW_CHANNEL, wrappedListener);
       };
     },
-    choose: (requestId, itemId) => ipcRenderer.send(EDIT_MENU_CHOOSE_CHANNEL, requestId, itemId),
+    choose: (requestId, itemId) =>
+      void ipcRenderer.invoke(EDIT_MENU_CHOOSE_CHANNEL, { requestId, itemId }),
   };
   return { officialApp, forkEditMenu };
 }

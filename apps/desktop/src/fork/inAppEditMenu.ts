@@ -1,5 +1,9 @@
 import type { ContextMenuItem } from "@t3tools/contracts";
+import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
 import * as Electron from "electron";
+
+import { makeIpcMethod } from "../ipc/DesktopIpc.ts";
 
 import { NATIVE_MENU_ICONS } from "./nativeMenuIcons.ts";
 import {
@@ -13,7 +17,7 @@ import {
 // so spelling suggestions still come from Chromium. Web views and other guests stay native.
 
 /** Template positions become the ids, so a choice maps back to its template item. */
-export function toInAppMenuItems(
+function toInAppMenuItems(
   template: readonly Electron.MenuItemConstructorOptions[],
 ): ContextMenuItem[] {
   const items: ContextMenuItem[] = [];
@@ -38,36 +42,45 @@ export function toInAppMenuItems(
 
 interface PendingMenu {
   readonly requestId: number;
+  readonly contents: Electron.WebContents;
   readonly window: Electron.BrowserWindow;
   readonly template: readonly Electron.MenuItemConstructorOptions[];
 }
 
-const enabledContents = new WeakSet<Electron.WebContents>();
-const pendingMenus = new WeakMap<Electron.WebContents, PendingMenu>();
+// Keyed by webContents id, which is all an IPC event carries.
+const enabledContents = new Set<number>();
+const pendingMenus = new Map<number, PendingMenu>();
 let nextRequestId = 0;
-let installed = false;
 
-export function installInAppEditMenu(): void {
-  if (installed) return;
-  installed = true;
-  Electron.ipcMain.on(EDIT_MENU_ENABLED_CHANNEL, (event, enabled: unknown) => {
-    if (enabled === true) enabledContents.add(event.sender);
-    else enabledContents.delete(event.sender);
-  });
-  Electron.ipcMain.on(EDIT_MENU_CHOOSE_CHANNEL, (event, requestId: unknown, itemId: unknown) => {
-    const contents = event.sender;
-    const pending = pendingMenus.get(contents);
-    if (!pending || pending.requestId !== requestId) return;
-    pendingMenus.delete(contents);
-    if (typeof itemId !== "string" || contents.isDestroyed() || pending.window.isDestroyed()) {
-      return;
-    }
-    const entry = pending.template[Number(itemId)];
-    if (!entry || entry.type === "separator" || entry.enabled === false) return;
-    // A MenuItem runs a role on the given contents and calls `click` otherwise, as a native menu would.
-    new Electron.MenuItem(entry).click(undefined, pending.window, contents);
-  });
-}
+export const setEnabled = makeIpcMethod({
+  channel: EDIT_MENU_ENABLED_CHANNEL,
+  payload: Schema.Boolean,
+  result: Schema.Void,
+  handler: (enabled, event) =>
+    Effect.sync(() => {
+      if (!event) return;
+      if (enabled) enabledContents.add(event.sender.id);
+      else enabledContents.delete(event.sender.id);
+    }),
+});
+
+export const choose = makeIpcMethod({
+  channel: EDIT_MENU_CHOOSE_CHANNEL,
+  payload: Schema.Struct({ requestId: Schema.Number, itemId: Schema.NullOr(Schema.String) }),
+  result: Schema.Void,
+  handler: ({ requestId, itemId }, event) =>
+    Effect.sync(() => {
+      const pending = event ? pendingMenus.get(event.sender.id) : undefined;
+      if (!pending || pending.requestId !== requestId) return;
+      pendingMenus.delete(pending.contents.id);
+      const { contents, window, template } = pending;
+      if (itemId === null || contents.isDestroyed() || window.isDestroyed()) return;
+      const entry = template[Number(itemId)];
+      if (!entry || entry.type === "separator" || entry.enabled === false) return;
+      // A MenuItem runs a role on the given contents and calls `click` otherwise, as a native menu would.
+      new Electron.MenuItem(entry).click(undefined, window, contents);
+    }),
+});
 
 /** Hands the menu to the renderer when it asked for in-app menus; false means draw it natively. */
 export function showInAppEditMenu(
@@ -76,9 +89,15 @@ export function showInAppEditMenu(
   template: readonly Electron.MenuItemConstructorOptions[],
   sourceType: string,
 ): boolean {
-  if (!enabledContents.has(contents)) return false;
+  if (!enabledContents.has(contents.id)) return false;
+  if (!pendingMenus.has(contents.id)) {
+    contents.once("destroyed", () => {
+      enabledContents.delete(contents.id);
+      pendingMenus.delete(contents.id);
+    });
+  }
   nextRequestId += 1;
-  pendingMenus.set(contents, { requestId: nextRequestId, window, template });
+  pendingMenus.set(contents.id, { requestId: nextRequestId, contents, window, template });
   contents.send(EDIT_MENU_SHOW_CHANNEL, {
     requestId: nextRequestId,
     items: toInAppMenuItems(template),
