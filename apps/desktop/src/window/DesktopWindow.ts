@@ -728,7 +728,17 @@ export const make = Effect.gen(function* () {
           if (params.dictionarySuggestions.length === 0) {
             menuTemplate.push({ label: m(msg("No suggestions")), enabled: false });
           }
-          menuTemplate.push({ type: "separator" });
+          const word = params.misspelledWord;
+          menuTemplate.push(
+            {
+              id: "add-to-dictionary",
+              label: m(msg("Add to Dictionary")),
+              click: () => {
+                if (!contents.isDestroyed()) contents.session.addWordToSpellCheckerDictionary(word);
+              },
+            },
+            { type: "separator" },
+          );
         }
 
         if (Option.isSome(ElectronShell.parseSafeExternalUrl(params.linkURL))) {

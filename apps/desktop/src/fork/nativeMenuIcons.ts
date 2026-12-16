@@ -44,6 +44,7 @@ export const NATIVE_MENU_ICONS: Readonly<Record<string, string>> = {
   "copy-link": "link",
   "copy-email": "mail",
   "copy-image": "image",
+  "add-to-dictionary": "book-plus",
 };
 
 /**
