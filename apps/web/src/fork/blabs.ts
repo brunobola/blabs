@@ -16,3 +16,7 @@ export const BLABS_BOOT_LINKS = isBlabsDesktop
       issue: `https://github.com/${BLABS_REPOSITORY}/issues/new`,
     }
   : null;
+
+/** For upstream copy that names the app in use: Blabs shows its own name in every language. */
+export const withAppName = (text: string) =>
+  isBlabsDesktop ? text.replaceAll("T3 Code", BLABS_APP_NAME) : text;

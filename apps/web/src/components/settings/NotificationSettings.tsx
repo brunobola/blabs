@@ -12,6 +12,7 @@ import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../
 import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
+import { withAppName } from "../../fork/blabs";
 
 export function NotificationSettings() {
   const searchableSetting = useSearchableSetting();
@@ -27,7 +28,9 @@ export function NotificationSettings() {
       {...searchableSetting("thread-notifications")}
       description={
         permissionMessage ??
-        gt`System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while T3 Code is open.`
+        withAppName(
+          gt`System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while T3 Code is open.`,
+        )
       }
       control={
         <Select
