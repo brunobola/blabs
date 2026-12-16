@@ -266,13 +266,34 @@ if ($Publish) {
     }
     $notesFile = Join-Path $outputDir "notes-$version.md"
     New-ReleaseNotes $previousTag | Set-Content -Encoding utf8 $notesFile
+    # gh drops large uploads on some networks; curl sends the same file in one request and
+    # holds up. The release stays a draft until every file is there.
+    $draftTag = ''
     try {
-        Invoke-Checked 'gh release create' {
-            gh release create "v$version" @assets --repo $updateRepository `
-                --target $commitFull --title "Blabs $version" --notes-file $notesFile --latest
+        $draftUrl = (gh release create "v$version" --draft --repo $updateRepository `
+                --target $commitFull --title "Blabs $version" --notes-file $notesFile)
+        if ($LASTEXITCODE -ne 0) { throw "gh release create falhou (código $LASTEXITCODE)." }
+        $draftTag = ("$draftUrl".Trim() -split '/')[-1]
+        $releaseId = "$(gh api "repos/$updateRepository/releases/tags/$draftTag" --jq .id 2>$null)".Trim()
+        if (-not $releaseId) {
+            $releaseId = "$(gh api "repos/$updateRepository/releases" --jq ".[] | select(.draft and .name == \"Blabs $version\") | .id")".Trim()
         }
+        if ($releaseId -notmatch '^\d+$') { throw "Não encontrei o rascunho da release v$version." }
+        $token = "$(gh auth token)".Trim()
+        foreach ($asset in $assets) {
+            $name = [uri]::EscapeDataString((Split-Path -Leaf $asset))
+            $code = curl.exe -sS -o NUL -w '%{http_code}' --retry 3 -H "Authorization: Bearer $token" `
+                -H 'Content-Type: application/octet-stream' --data-binary "@$asset" `
+                "https://uploads.github.com/repos/$updateRepository/releases/$releaseId/assets?name=$name"
+            if ($code -ne '201') { throw "O envio de $asset falhou (HTTP $code)." }
+        }
+        Invoke-Checked 'gh release edit' {
+            gh release edit $draftTag --repo $updateRepository --tag "v$version" --draft=false --latest | Out-Null
+        }
+        $draftTag = ''
     } finally {
         Remove-Item -Force $notesFile -ErrorAction SilentlyContinue
+        if ($draftTag) { gh release delete $draftTag --repo $updateRepository --yes 2>$null | Out-Null }
     }
     Write-Host "Release publicada: https://github.com/$updateRepository/releases/tag/v$version" -ForegroundColor Green
 }
