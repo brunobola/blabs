@@ -706,6 +706,7 @@ export const make = Effect.gen(function* () {
         if (isBrowserContents) {
           menuTemplate.push(
             {
+              id: "reload",
               label: m(msg("Reload")),
               click: () => {
                 if (!contents.isDestroyed()) contents.reload();
@@ -733,6 +734,7 @@ export const make = Effect.gen(function* () {
         if (Option.isSome(ElectronShell.parseSafeExternalUrl(params.linkURL))) {
           menuTemplate.push(
             {
+              id: "copy-link",
               label: m(msg("Copy Link")),
               click: () => {
                 void runPromise(electronShell.copyText(params.linkURL));
@@ -746,6 +748,7 @@ export const make = Effect.gen(function* () {
         if (Option.isSome(mailtoAddress)) {
           menuTemplate.push(
             {
+              id: "copy-email",
               label: m(msg("Copy Email Address")),
               click: () => {
                 void runPromise(electronShell.copyText(mailtoAddress.value));
@@ -757,6 +760,7 @@ export const make = Effect.gen(function* () {
 
         if (params.mediaType === "image") {
           menuTemplate.push({
+            id: "copy-image",
             label: m(msg("Copy Image")),
             click: () => {
               void runPromise(

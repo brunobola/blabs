@@ -8,6 +8,8 @@ import * as Schema from "effect/Schema";
 
 import * as Electron from "electron";
 
+import { makeForkMenuIcons } from "../fork/forkMenuIcons.ts";
+
 export interface ElectronMenuPosition {
   readonly x: number;
   readonly y: number;
@@ -149,6 +151,9 @@ function menuIconImage(dataUrl: string): Option.Option<Electron.NativeImage> {
 /** @public */
 export const make = Effect.gen(function* () {
   const platform = yield* HostProcess.Platform;
+  const forkMenuIcons = makeForkMenuIcons(platform, (dataUrl) =>
+    Option.getOrUndefined(menuIconImage(dataUrl)),
+  );
   let destructiveMenuIconCache: Option.Option<Electron.NativeImage> | undefined;
 
   const getDestructiveMenuIcon = (): Option.Option<Electron.NativeImage> => {
@@ -242,7 +247,13 @@ export const make = Effect.gen(function* () {
     setApplicationMenu: Effect.fn("ElectronMenu.setApplicationMenu")(function (template) {
       return Effect.try({
         try: () => {
-          Electron.Menu.setApplicationMenu(Electron.Menu.buildFromTemplate([...template]));
+          const apply = () => {
+            Electron.Menu.setApplicationMenu(
+              Electron.Menu.buildFromTemplate(forkMenuIcons.decorate(template)),
+            );
+            forkMenuIcons.trackApplicationMenu(apply);
+          };
+          apply();
         },
         catch: (cause) =>
           new ElectronMenuOperationError({
@@ -259,7 +270,7 @@ export const make = Effect.gen(function* () {
         ? Effect.void
         : Effect.try({
             try: () =>
-              Electron.Menu.buildFromTemplate([...input.template]).popup({
+              Electron.Menu.buildFromTemplate(forkMenuIcons.decorate(input.template)).popup({
                 window: input.window,
                 ...(input.frame ? { frame: input.frame } : {}),
                 ...(Option.isSome(input.source) ? { sourceType: input.source.value } : {}),

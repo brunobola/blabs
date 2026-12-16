@@ -17,6 +17,7 @@ import * as DesktopCustomFrontend from "../app/DesktopCustomFrontend.ts";
 import * as ElectronShell from "../electron/ElectronShell.ts";
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
+import { setForkMenuStyle } from "../fork/forkMenuIcons.ts";
 import { applyLanguage, m, onLocaleChange } from "../i18n/messages.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
@@ -268,11 +269,13 @@ export const make = Effect.gen(function* () {
         submenu: [
           { role: "about", label: m(msg`About ${{ appName: environment.displayName }}`) },
           {
+            id: "check-for-updates",
             label: m(msg("Check for Updates...")),
             click: checkForUpdatesClick,
           },
           { type: "separator" },
           {
+            id: "settings",
             label: m(msg("Settings...")),
             accelerator: "CmdOrCtrl+,",
             click: settingsClick,
@@ -300,6 +303,7 @@ export const make = Effect.gen(function* () {
             ? []
             : [
                 {
+                  id: "settings",
                   label: m(msg("Settings...")),
                   accelerator: "CmdOrCtrl+,",
                   click: settingsClick,
@@ -339,6 +343,7 @@ export const make = Effect.gen(function* () {
           { role: "copy", label: m(msg({ context: "Edit menu item" })`Copy`) },
           { role: "paste", label: m(msg({ context: "Edit menu item" })`Paste`) },
           {
+            id: "paste-as-text",
             label: m(msg("Paste as Text")),
             accelerator: "CmdOrCtrl+Shift+V",
             click: pasteAsTextClick,
@@ -365,21 +370,25 @@ export const make = Effect.gen(function* () {
         submenu: [
           /* Native reload/DevTools/zoom roles target focused guests; these commands must target the app. */
           {
+            id: "reload",
             label: m(msg("Reload")),
             accelerator: "CmdOrCtrl+R",
             click: mainContentsClick("reload"),
           },
           {
+            id: "force-reload",
             label: m(msg("Force Reload")),
             accelerator: "Shift+CmdOrCtrl+R",
             click: mainContentsClick("forceReload"),
           },
           {
+            id: "toggle-devtools",
             label: m(msg("Toggle Developer Tools")),
             accelerator: environment.platform === "darwin" ? "Alt+Command+I" : "Ctrl+Shift+I",
             click: mainContentsClick("toggleDevTools"),
           },
           {
+            id: "use-custom-frontend",
             label: m(msg("Use Custom Frontend…")),
             click: () => runMenuEffect("use-custom-frontend", chooseFrontend),
           },
@@ -390,6 +399,7 @@ export const make = Effect.gen(function* () {
                   ? [{ label: m(msg("Saved frontend unavailable")), enabled: false }]
                   : []),
                 {
+                  id: "restore-frontend",
                   label: environment.isDevelopment
                     ? m(msg("Restore Default Frontend"))
                     : m(msg("Restore Bundled Frontend")),
@@ -398,8 +408,18 @@ export const make = Effect.gen(function* () {
               ]
             : []),
           { type: "separator" },
-          { label: m(msg("Actual Size")), accelerator: "CmdOrCtrl+0", click: zoomClick("reset") },
-          { label: m(msg("Zoom In")), accelerator: "CmdOrCtrl+=", click: zoomClick("in") },
+          {
+            id: "zoom-reset",
+            label: m(msg("Actual Size")),
+            accelerator: "CmdOrCtrl+0",
+            click: zoomClick("reset"),
+          },
+          {
+            id: "zoom-in",
+            label: m(msg("Zoom In")),
+            accelerator: "CmdOrCtrl+=",
+            click: zoomClick("in"),
+          },
           {
             label: m(msg("Zoom In")),
             accelerator: "CmdOrCtrl+Plus",
@@ -416,7 +436,12 @@ export const make = Effect.gen(function* () {
                 },
               ]
             : []),
-          { label: m(msg("Zoom Out")), accelerator: "CmdOrCtrl+-", click: zoomClick("out") },
+          {
+            id: "zoom-out",
+            label: m(msg("Zoom Out")),
+            accelerator: "CmdOrCtrl+-",
+            click: zoomClick("out"),
+          },
           // Keypad codes do not match number-row accelerators.
           {
             label: m(msg("Actual Size")),
@@ -463,6 +488,7 @@ export const make = Effect.gen(function* () {
         label: m(msg({ context: "menu bar title" })`Help`),
         submenu: [
           {
+            id: "check-for-updates",
             label: m(msg("Check for Updates...")),
             click: checkForUpdatesClick,
           },
@@ -478,6 +504,7 @@ export const make = Effect.gen(function* () {
     if (Option.isNone(clientSettings)) return;
     const saved = yield* clientSettings.value.get.pipe(Effect.orElseSucceed(() => Option.none()));
     if (Option.isSome(saved)) {
+      setForkMenuStyle(saved.value.themedContextMenus);
       yield* applyLanguage(saved.value.language).pipe(
         Effect.provideService(ElectronApp.ElectronApp, electronApp),
       );

@@ -24,11 +24,19 @@ export function setThemedContextMenus(enabled: boolean): void {
   themedContextMenus = enabled;
 }
 
-// Native menus follow the app's light or dark mode, so the icon color follows it too.
+// Native menus follow the app's light or dark mode, so the icon color follows it too. Windows
+// draws a disabled item's icon at full strength, so those get a dimmed color. Main's own menus
+// use the same colors (apps/desktop/src/fork/nativeMenuIcons.ts).
 // macOS menus need template images to recolor on highlight, so they keep their own icons.
 const drawsNativeMenuIcons = () => !/^Mac/.test(navigator.platform);
-const nativeMenuIconColor = () =>
-  document.documentElement.classList.contains("dark") ? "#c8c8c8" : "#555555";
+const nativeMenuIconColor = (disabled: boolean) =>
+  document.documentElement.classList.contains("dark")
+    ? disabled
+      ? "#808080"
+      : "#c8c8c8"
+    : disabled
+      ? "#a6a6a6"
+      : "#555555";
 
 function withNativeMenuIcons<T extends string>(
   items: readonly ContextMenuItem<T>[],
@@ -39,7 +47,7 @@ function withNativeMenuIcons<T extends string>(
     const iconImage =
       item.iconImage ??
       (item.icon && typeof item.checked !== "boolean"
-        ? rasterizeMenuIcon(item.icon, nativeMenuIconColor())
+        ? rasterizeMenuIcon(item.icon, nativeMenuIconColor(item.disabled === true))
         : null);
     return {
       ...item,
