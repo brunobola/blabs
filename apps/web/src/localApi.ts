@@ -14,6 +14,7 @@ import {
   showContextMenuFallback,
 } from "./contextMenuFallback";
 import { readBrowserClientSettings, writeBrowserClientSettings } from "./clientPersistenceStorage";
+import { syncInAppEditMenu } from "./fork/inAppEditMenu";
 import { withForkMenuIcons } from "./fork/menuIcons";
 import { m } from "./i18n/messages";
 
@@ -22,6 +23,7 @@ let themedContextMenus = false;
 
 export function setThemedContextMenus(enabled: boolean): void {
   themedContextMenus = enabled;
+  syncInAppEditMenu(enabled);
 }
 
 // Native menus follow the app's light or dark mode, so the icon color follows it too. Windows

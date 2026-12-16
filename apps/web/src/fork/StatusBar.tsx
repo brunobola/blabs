@@ -1,24 +1,29 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
-import { useNavigate } from "@tanstack/react-router";
+import { scopeProjectRef } from "@t3tools/client-runtime/environment";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { type LimitPace, paceOf } from "@t3tools/shared/usageLimits";
 import { formatDuration } from "@t3tools/shared/usageLimitsCopy";
 import * as Schema from "effect/Schema";
 import { msg, part, plural, useGT, useMessages, type Msg } from "gt-react";
-import { BotIcon, GaugeIcon, HandIcon } from "lucide-react";
+import { BotIcon, FolderTreeIcon, GaugeIcon, GitBranchIcon, HandIcon } from "lucide-react";
 import { type MouseEvent, type ReactNode, useEffect } from "react";
 
+import { DiffStatLabel } from "~/components/chat/DiffStatLabel";
 import { connectionPhaseDotClassName } from "~/components/ConnectionStatusDot";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
+import { toastManager } from "~/components/ui/toast";
 import { contextMenuSourceOf } from "~/contextMenuSource";
 import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { useNowMinute } from "~/hooks/useNowMinute";
 import { cn } from "~/lib/utils";
 import { readLocalApi } from "~/localApi";
-import { useServerConfigs } from "~/state/entities";
+import { useProject, useQuietThreadShell, useServerConfigs } from "~/state/entities";
 import { useEnvironmentProviders, useEnvironments } from "~/state/environments";
+import { useEnvironmentQuery } from "~/state/query";
 import { environmentThreadShells } from "~/state/threads";
-import { buildThreadRouteParams } from "~/threadRoutes";
+import { vcsEnvironment } from "~/state/vcs";
+import { buildThreadRouteParams, resolveThreadRouteRef } from "~/threadRoutes";
 import { isBlabsDesktop } from "./blabs";
 import {
   agentActivityKey,
@@ -30,6 +35,7 @@ import {
   type StatusTone,
   summarizeConnections,
   summarizeUsage,
+  summarizeWorkspace,
   type ThreadTarget,
   type UsageChip,
   worstMachineLevel,
@@ -188,6 +194,7 @@ function StatusBarContent() {
           <span className="truncate">{connectionText}</span>
         </StatusButton>
       )}
+      {hidden.has("workspace") ? null : <WorkspaceStatus />}
       {hidden.has("agents") ? null : (
         <>
           {activity.needsYou > 0 ? (
@@ -233,6 +240,76 @@ function StatusBarContent() {
             />
           ))}
     </footer>
+  );
+}
+
+// Fork-only. The open thread's branch, worktree and uncommitted changes, so they stay in sight
+// while the composer's branch strip is hidden in started threads.
+function WorkspaceStatus() {
+  const gt = useGT();
+  const thread = useQuietThreadShell(resolveThreadRouteRef(useParams({ strict: false })));
+  const project = useProject(
+    thread ? scopeProjectRef(thread.environmentId, thread.projectId) : null,
+  );
+  const cwd = thread?.worktreePath ?? project?.workspaceRoot ?? null;
+  // Local status only, as the thread details panel reads it: no remote fetch on a timer.
+  const status = useEnvironmentQuery(
+    thread && cwd
+      ? vcsEnvironment.status({
+          environmentId: thread.environmentId,
+          input: { cwd, includeRemote: false },
+        })
+      : null,
+  );
+  if (!thread) return null;
+  const workspace = summarizeWorkspace({
+    branch: thread.branch,
+    worktreePath: thread.worktreePath,
+    status: status.data,
+  });
+  if (!workspace) return null;
+
+  const { branch, worktreeName, changes } = workspace;
+  const tooltip = [
+    branch ? gt`Branch: ${{ branch }}` : gt`No branch (detached)`,
+    thread.worktreePath
+      ? gt`Worktree: ${{ path: thread.worktreePath }}`
+      : gt`Works in the project folder, not a worktree`,
+    changes
+      ? gt`Files not committed: ${{ files: changes.files }} (+${{ insertions: changes.insertions }} -${{ deletions: changes.deletions }})`
+      : gt`Nothing left to commit`,
+    branch ? gt`Click to copy the branch name` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const copyBranch = () => {
+    if (!branch) return;
+    void navigator.clipboard.writeText(branch).then(
+      () => toastManager.add({ type: "success", title: gt`Branch name copied` }),
+      () => toastManager.add({ type: "error", title: gt`Could not copy the branch name` }),
+    );
+  };
+
+  return (
+    <StatusButton tooltip={tooltip} onClick={copyBranch}>
+      <GitBranchIcon aria-hidden className="size-3 shrink-0" />
+      <span className="max-w-48 truncate">{branch ?? gt`detached`}</span>
+      {worktreeName ? (
+        <>
+          <FolderTreeIcon aria-hidden className="ms-1 size-3 shrink-0" />
+          <span className="max-w-36 truncate">{worktreeName}</span>
+        </>
+      ) : null}
+      {changes ? (
+        <DiffStatLabel
+          layout="inline"
+          additions={changes.insertions}
+          deletions={changes.deletions}
+          className="ms-1"
+        />
+      ) : null}
+    </StatusButton>
   );
 }
 

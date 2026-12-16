@@ -1,6 +1,7 @@
 import * as Schema from "effect/Schema";
 
 import { EnvironmentId } from "./baseSchemas.ts";
+import type { ContextMenuItem, ContextMenuSource } from "./ipc.ts";
 
 // Fork-only (Blabs). The official T3 Code app on this PC, whose server Blabs uses as a remote.
 
@@ -49,4 +50,18 @@ export interface DesktopOfficialAppBridge {
   readonly listInstalledThemes: () => Promise<ReadonlyArray<string>>;
   /** Moves an installed theme's files to the Recycle Bin; its server notices and drops it. */
   readonly trashInstalledTheme: (themeId: string) => Promise<OfficialAppThemeTrash>;
+}
+
+/** Main's own text editing menu (spelling, links, Cut, Copy, Paste), drawn by the in-app menu. */
+export interface ForkEditMenuRequest {
+  readonly requestId: number;
+  readonly items: ReadonlyArray<ContextMenuItem>;
+  readonly source: ContextMenuSource;
+}
+
+export interface DesktopForkEditMenuBridge {
+  /** While on, main hands this window's text editing menu to `onShow` instead of drawing it. */
+  readonly setEnabled: (enabled: boolean) => void;
+  readonly onShow: (listener: (request: ForkEditMenuRequest) => void) => () => void;
+  readonly choose: (requestId: number, itemId: string | null) => void;
 }

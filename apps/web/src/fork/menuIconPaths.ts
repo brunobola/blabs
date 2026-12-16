@@ -208,4 +208,30 @@ export const FORK_MENU_ICON_PATHS: Record<
     { tag: "path", attrs: { d: "m16 8-8 8" } },
     { tag: "path", attrs: { d: "M16 16H8V8" } },
   ],
+  // The text editing menu that main hands to the in-app menu (apps/desktop/src/fork/inAppEditMenu.ts).
+  scissors: [
+    { tag: "circle", attrs: { cx: "6", cy: "6", r: "3" } },
+    { tag: "path", attrs: { d: "M8.12 8.12 12 12" } },
+    { tag: "path", attrs: { d: "M20 4 8.12 15.88" } },
+    { tag: "circle", attrs: { cx: "6", cy: "18", r: "3" } },
+    { tag: "path", attrs: { d: "M14.8 14.8 20 20" } },
+  ],
+  "book-plus": [
+    { tag: "path", attrs: { d: "M12 7v6" } },
+    {
+      tag: "path",
+      attrs: {
+        d: "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20",
+      },
+    },
+    { tag: "path", attrs: { d: "M9 10h6" } },
+  ],
+  "rotate-cw": [
+    { tag: "path", attrs: { d: "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" } },
+    { tag: "path", attrs: { d: "M21 3v5h-5" } },
+  ],
+  mail: [
+    { tag: "path", attrs: { d: "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" } },
+    { tag: "rect", attrs: { x: "2", y: "4", width: "20", height: "16", rx: "2" } },
+  ],
 };
