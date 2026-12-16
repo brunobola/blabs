@@ -842,8 +842,9 @@ describe("DesktopWindow", () => {
           assert.deepEqual(webPreferences.additionalArguments, expected);
           assert.isTrue(webPreferences.contextIsolation);
           assert.equal(webPreferences.zoomMode, "isolated");
+          // The path is joined for the host OS, so Windows gives backslashes.
           assert.equal(
-            webPreferences.preload,
+            webPreferences.preload?.replaceAll("\\", "/"),
             "/repo/apps/desktop/dist-electron/preview-pick-preload.cjs",
           );
         }).pipe(Effect.provide(layer));
