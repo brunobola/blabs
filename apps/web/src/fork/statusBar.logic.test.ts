@@ -8,6 +8,7 @@ import {
   parseHiddenItems,
   summarizeConnections,
   summarizeUsage,
+  summarizeWorkspace,
   usageTone,
   worstMachineLevel,
 } from "./statusBar.logic";
@@ -215,5 +216,43 @@ describe("helpers", () => {
 
   it("drops unknown hidden items", () => {
     expect([...parseHiddenItems(["usage", "nope"])]).toEqual(["usage"]);
+  });
+});
+
+describe("summarizeWorkspace", () => {
+  const status = (
+    over: Partial<Parameters<typeof summarizeWorkspace>[0]["status"] & object> = {},
+  ) => ({
+    isRepo: true,
+    refName: "feature/live",
+    hasWorkingTreeChanges: false,
+    workingTree: { files: [], insertions: 0, deletions: 0 },
+    ...over,
+  });
+
+  it("prefers the live branch and names the worktree by its folder on any OS", () => {
+    expect(
+      summarizeWorkspace({
+        branch: "feature/old",
+        worktreePath: "C:\\work\\repo-worktrees\\fix-menu\\",
+        status: status(),
+      }),
+    ).toEqual({ branch: "feature/live", worktreeName: "fix-menu", changes: null });
+  });
+
+  it("counts uncommitted changes, and shows nothing outside a repository", () => {
+    expect(
+      summarizeWorkspace({
+        branch: "main",
+        worktreePath: null,
+        status: status({
+          hasWorkingTreeChanges: true,
+          workingTree: { files: [{}, {}], fileCount: 5, insertions: 12, deletions: 3 },
+        }),
+      })?.changes,
+    ).toEqual({ files: 5, insertions: 12, deletions: 3 });
+    expect(
+      summarizeWorkspace({ branch: "main", worktreePath: null, status: status({ isRepo: false }) }),
+    ).toBeNull();
   });
 });

@@ -17,11 +17,14 @@ import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-st
 
 // Fork-only. Everything here reads state the server already pushes; nothing polls.
 
-export const STATUS_BAR_ITEMS = ["connection", "agents", "usage", "machine"] as const;
+export const STATUS_BAR_ITEMS = ["connection", "workspace", "agents", "usage", "machine"] as const;
 export type StatusBarItem = (typeof STATUS_BAR_ITEMS)[number];
 
 export const STATUS_BAR_ITEM_LABELS: Record<StatusBarItem, string | Msg> = {
   connection: msg({ context: "status bar item: server connection" })`Connection`,
+  workspace: msg({
+    context: "status bar item: the open thread's git branch and worktree",
+  })`Branch and worktree`,
   agents: msg({ context: "status bar item: running agents" })`Agents`,
   usage: msg({ context: "status bar item: provider usage limits" })`Usage left`,
   machine: msg({ context: "status bar item: CPU and memory pressure" })`Machine load`,
@@ -209,4 +212,51 @@ export function parseHiddenItems(value: ReadonlyArray<string>): ReadonlySet<Stat
   return new Set(
     value.filter((item): item is StatusBarItem => STATUS_BAR_ITEMS.includes(item as StatusBarItem)),
   );
+}
+
+export interface WorkspaceSummary {
+  readonly branch: string | null;
+  /** The worktree's folder name; null when the thread works in the project folder. */
+  readonly worktreeName: string | null;
+  readonly changes: {
+    readonly files: number;
+    readonly insertions: number;
+    readonly deletions: number;
+  } | null;
+}
+
+/** The open thread's checkout. Null outside a repository, where there is nothing to show. */
+export function summarizeWorkspace(input: {
+  readonly branch: string | null;
+  readonly worktreePath: string | null;
+  readonly status: {
+    readonly isRepo: boolean;
+    readonly refName: string | null;
+    readonly hasWorkingTreeChanges: boolean;
+    readonly workingTree: {
+      readonly files: ReadonlyArray<unknown>;
+      readonly fileCount?: number | undefined;
+      readonly insertions: number;
+      readonly deletions: number;
+    };
+  } | null;
+}): WorkspaceSummary | null {
+  const { status } = input;
+  if (status?.isRepo === false) return null;
+  const branch = status?.refName ?? input.branch;
+  const worktreeName = input.worktreePath?.split(/[\\/]/).findLast(Boolean) ?? null;
+  if (branch === null && worktreeName === null) return null;
+  const tree = status?.workingTree;
+  return {
+    branch,
+    worktreeName,
+    changes:
+      status?.hasWorkingTreeChanges && tree
+        ? {
+            files: tree.fileCount ?? tree.files.length,
+            insertions: tree.insertions,
+            deletions: tree.deletions,
+          }
+        : null,
+  };
 }
