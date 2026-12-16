@@ -56,6 +56,7 @@ import { copyContextMenuImage } from "./ContextMenuImage.ts";
 import { installMainWindowRemoteRequestHeaderPolicy } from "./RemoteRequestHeaders.ts";
 import { resolveSpellCheckerLanguages } from "./SpellCheckerLanguages.ts";
 import { holdBackgroundThrottlingOff } from "./backgroundThrottling.ts";
+import { installInAppEditMenu, showInAppEditMenu } from "../fork/inAppEditMenu.ts";
 
 const WINDOWS_TITLEBAR_HEIGHT = 40;
 
@@ -688,6 +689,7 @@ export const make = Effect.gen(function* () {
     });
 
     const contextMenuContents = new WeakSet<Electron.WebContents>();
+    installInAppEditMenu();
     const installContextMenu = (
       ownerWindow: Electron.BrowserWindow,
       contents: Electron.WebContents,
@@ -806,6 +808,13 @@ export const make = Effect.gen(function* () {
             enabled: params.editFlags.canSelectAll,
           },
         );
+
+        if (
+          !isBrowserContents &&
+          showInAppEditMenu(contents, ownerWindow, menuTemplate, params.menuSourceType)
+        ) {
+          return;
+        }
 
         void runPromise(
           electronMenu.popupTemplate({

@@ -1,9 +1,16 @@
-import type { DesktopOfficialAppBridge } from "@t3tools/contracts";
+import type {
+  DesktopForkEditMenuBridge,
+  DesktopOfficialAppBridge,
+  ForkEditMenuRequest,
+} from "@t3tools/contracts";
 import type { IpcRenderer } from "electron";
 
 import * as IpcChannels from "../ipc/channels.ts";
 import {
   BLABS_APP_NAME,
+  EDIT_MENU_CHOOSE_CHANNEL,
+  EDIT_MENU_ENABLED_CHANNEL,
+  EDIT_MENU_SHOW_CHANNEL,
   OFFICIAL_APP_CREATE_PAIRING_CHANNEL,
   OFFICIAL_APP_DETECT_CHANNEL,
   OFFICIAL_APP_LAUNCH_CHANNEL,
@@ -11,9 +18,10 @@ import {
   OFFICIAL_APP_TRASH_THEME_CHANNEL,
 } from "./officialAppChannels.ts";
 
-/** Fork-only: spreads `officialApp` into the bridge in the Blabs build, nothing elsewhere. */
+/** Fork-only: spreads the Blabs bridges into the desktop bridge in the Blabs build, nothing elsewhere. */
 export function forkOfficialAppBridge(ipcRenderer: IpcRenderer): {
   readonly officialApp?: DesktopOfficialAppBridge;
+  readonly forkEditMenu?: DesktopForkEditMenuBridge;
 } {
   let baseName: unknown;
   try {
@@ -33,5 +41,16 @@ export function forkOfficialAppBridge(ipcRenderer: IpcRenderer): {
     listInstalledThemes: () => ipcRenderer.invoke(OFFICIAL_APP_LIST_THEMES_CHANNEL),
     trashInstalledTheme: (themeId) => ipcRenderer.invoke(OFFICIAL_APP_TRASH_THEME_CHANNEL, themeId),
   };
-  return { officialApp };
+  const forkEditMenu: DesktopForkEditMenuBridge = {
+    setEnabled: (enabled) => ipcRenderer.send(EDIT_MENU_ENABLED_CHANNEL, enabled),
+    onShow: (listener) => {
+      const wrappedListener = (_event: unknown, request: ForkEditMenuRequest) => listener(request);
+      ipcRenderer.on(EDIT_MENU_SHOW_CHANNEL, wrappedListener);
+      return () => {
+        ipcRenderer.removeListener(EDIT_MENU_SHOW_CHANNEL, wrappedListener);
+      };
+    },
+    choose: (requestId, itemId) => ipcRenderer.send(EDIT_MENU_CHOOSE_CHANNEL, requestId, itemId),
+  };
+  return { officialApp, forkEditMenu };
 }
