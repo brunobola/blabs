@@ -10,7 +10,7 @@ import {
 } from "~/components/settings/useScopedSettings";
 import { RadioGroup } from "~/components/ui/radio-group";
 import { isElectron } from "~/env";
-import { cn, isMacPlatform, isWindowsPlatform } from "~/lib/utils";
+import { cn, isMacPlatform } from "~/lib/utils";
 import {
   MENU_STYLE_LABELS,
   MENU_STYLES,
@@ -78,7 +78,6 @@ export function MenuStyleRow() {
   const m = useMessages();
   if (!isElectron) return null;
   const style = menuStyleOf(settings.themedContextMenus);
-  const windows = isWindowsPlatform(navigator.platform);
   const rows: readonly PreviewRow[] = [
     { icon: PinIcon, label: gt`Pin thread` },
     { icon: CircleCheckIcon, label: gt`Settle thread` },
@@ -91,9 +90,7 @@ export function MenuStyleRow() {
   const details: Record<MenuStyle, string> = {
     native: isMacPlatform(navigator.platform)
       ? gt`Your system's own menus.`
-      : windows
-        ? gt`Your system's menus, with icons. Text editing and the Alt menu get them too.`
-        : gt`Your system's menus, with icons.`,
+      : gt`Your system's menus, with icons.`,
     "in-app": gt`Drawn inside the app, so they follow your theme and text size.`,
   };
   return (
