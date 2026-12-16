@@ -98,6 +98,10 @@ logótipo nem os ícones do T3 Code. Instala-se ao lado da app oficial sem colid
   interface, o código próprio está em `apps/web/src/fork/`: `isBlabsDesktop` troca a marca T3 pela
   do Blabs, mostra o aviso de fork não oficial em Settings → About e na página Welcome, e esconde o
   pedido de estrela no GitHub.
+- **Ícones dos menus nativos (Windows):** os menus que o processo principal monta (o de edição de
+  texto e o menu da aplicação que o Alt abre) recebem ícones em `apps/desktop/src/fork/`. Os PNG
+  saem de `NATIVE_MENU_ICONS`: depois de o mudar, correr `node fork/brand/generate-menu-icons.mjs`
+  (com o Node do projeto) e fazer commit do `nativeMenuIconImages.generated.ts`.
 
 Primeira vez, depois de instalar: no ecrã inicial do Blabs, **Connect to T3 Code on this PC** (ou
 **Open T3 Code**, se a app oficial estiver fechada). O Blabs corre `t3 auth pairing create` da app

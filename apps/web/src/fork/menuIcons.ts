@@ -40,6 +40,7 @@ export const MENU_ITEM_ICONS: ReadonlyMap<string, string> = new Map([
   ["open", "code"],
   ["open-with", "app-window"],
   ["open-preview", "eye"],
+  ["open-in-diff", "git-compare"],
   ["preview-media", "image"],
   ["open-file", "eye"],
   ["open-in-browser", "globe"],

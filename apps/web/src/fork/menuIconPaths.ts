@@ -191,6 +191,12 @@ export const FORK_MENU_ICON_PATHS: Record<
   infinity: [
     { tag: "path", attrs: { d: "M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8" } },
   ],
+  "git-compare": [
+    { tag: "circle", attrs: { cx: "18", cy: "18", r: "3" } },
+    { tag: "circle", attrs: { cx: "6", cy: "6", r: "3" } },
+    { tag: "path", attrs: { d: "M13 6h3a2 2 0 0 1 2 2v7" } },
+    { tag: "path", attrs: { d: "M11 18H8a2 2 0 0 1-2-2V9" } },
+  ],
   // Upstream names these for the thread menu but has no drawing for them.
   "square-arrow-out-up-right": [
     { tag: "path", attrs: { d: "M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" } },

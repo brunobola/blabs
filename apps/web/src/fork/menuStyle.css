@@ -1,0 +1,28 @@
+/* Fork-only. The Native card in Settings previews a system menu, which ignores the app's theme,
+   so it uses the colors Windows 11 draws, and the icon colors localApi.ts rasterizes. */
+[data-blabs-native-menu] {
+  --blabs-native-menu-surface: #f9f9f9;
+  --blabs-native-menu-text: #1a1a1a;
+  --blabs-native-menu-icon: #555555;
+  --blabs-native-menu-hover: rgb(0 0 0 / 5%);
+  border: 1px solid rgb(0 0 0 / 10%);
+  background: var(--blabs-native-menu-surface);
+  color: var(--blabs-native-menu-text);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+.dark [data-blabs-native-menu] {
+  --blabs-native-menu-surface: #2b2b2b;
+  --blabs-native-menu-text: #f2f2f2;
+  --blabs-native-menu-icon: #c8c8c8;
+  --blabs-native-menu-hover: rgb(255 255 255 / 8%);
+  border-color: rgb(255 255 255 / 8%);
+}
+
+[data-blabs-native-menu] [data-preview-icon] {
+  color: var(--blabs-native-menu-icon);
+}
+
+[data-blabs-native-menu] [data-preview-active] {
+  background: var(--blabs-native-menu-hover);
+}
