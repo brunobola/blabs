@@ -40,6 +40,13 @@ function toInAppMenuItems(
   return items;
 }
 
+/**
+ * Opening the in-app menu blurs the field, and Chromium drops a field's spelling marks on blur, so
+ * replaceMisspelling has nothing left to replace. The right-click selected the word, and focus
+ * comes back with that selection, so a suggestion replaces the selection instead.
+ */
+export const SPELLING_SUGGESTION_ID = "spelling-suggestion";
+
 interface PendingMenu {
   readonly requestId: number;
   readonly contents: Electron.WebContents;
@@ -77,6 +84,10 @@ export const choose = makeIpcMethod({
       if (itemId === null || contents.isDestroyed() || window.isDestroyed()) return;
       const entry = template[Number(itemId)];
       if (!entry || entry.type === "separator" || entry.enabled === false) return;
+      if (entry.id === SPELLING_SUGGESTION_ID && entry.label) {
+        contents.replace(entry.label);
+        return;
+      }
       // A MenuItem runs a role on the given contents and calls `click` otherwise, as a native menu would.
       new Electron.MenuItem(entry).click(undefined, window, contents);
     }),

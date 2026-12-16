@@ -56,7 +56,7 @@ import { copyContextMenuImage } from "./ContextMenuImage.ts";
 import { installMainWindowRemoteRequestHeaderPolicy } from "./RemoteRequestHeaders.ts";
 import { resolveSpellCheckerLanguages } from "./SpellCheckerLanguages.ts";
 import { holdBackgroundThrottlingOff } from "./backgroundThrottling.ts";
-import { showInAppEditMenu } from "../fork/inAppEditMenu.ts";
+import { showInAppEditMenu, SPELLING_SUGGESTION_ID } from "../fork/inAppEditMenu.ts";
 
 const WINDOWS_TITLEBAR_HEIGHT = 40;
 
@@ -720,6 +720,7 @@ export const make = Effect.gen(function* () {
         if (params.misspelledWord) {
           for (const suggestion of params.dictionarySuggestions.slice(0, 5)) {
             menuTemplate.push({
+              id: SPELLING_SUGGESTION_ID,
               label: suggestion,
               click: () => {
                 if (!contents.isDestroyed()) contents.replaceMisspelling(suggestion);
