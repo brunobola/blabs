@@ -10,6 +10,10 @@ import { BotIcon, FolderTreeIcon, GaugeIcon, GitBranchIcon, HandIcon } from "luc
 import { type MouseEvent, type ReactNode, useEffect } from "react";
 
 import { DiffStatLabel } from "~/components/chat/DiffStatLabel";
+import {
+  readUsagePagePreferences,
+  saveUsagePagePreferences,
+} from "~/components/usage/usagePagePreferences";
 import { connectionPhaseDotClassName } from "~/components/ConnectionStatusDot";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 import { toastManager } from "~/components/ui/toast";
@@ -18,17 +22,24 @@ import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { useNowMinute } from "~/hooks/useNowMinute";
 import { cn } from "~/lib/utils";
 import { readLocalApi } from "~/localApi";
-import { useProject, useQuietThreadShell, useServerConfigs } from "~/state/entities";
+import {
+  useProject,
+  useQuietThreadShell,
+  useQuietThreadShellSelector,
+  useServerConfigs,
+} from "~/state/entities";
 import { useEnvironmentProviders, useEnvironments } from "~/state/environments";
 import { useEnvironmentQuery } from "~/state/query";
 import { environmentThreadShells } from "~/state/threads";
 import { vcsEnvironment } from "~/state/vcs";
 import { buildThreadRouteParams, resolveThreadRouteRef } from "~/threadRoutes";
 import { isBlabsDesktop } from "./blabs";
+import { ProjectSwitcher } from "./ProjectSwitcher";
 import {
   agentActivityKey,
   parseAgentActivity,
   parseHiddenItems,
+  parseProviderKey,
   STATUS_BAR_ITEM_LABELS,
   STATUS_BAR_ITEMS,
   type StatusBarItem,
@@ -36,6 +47,7 @@ import {
   summarizeConnections,
   summarizeUsage,
   summarizeWorkspace,
+  threadProviderKey,
   type ThreadTarget,
   type UsageChip,
   worstMachineLevel,
@@ -115,7 +127,13 @@ function StatusBarContent() {
   const activity = parseAgentActivity(
     useAtomValue(environmentThreadShells.quietThreadShellsAtom, agentActivityKey),
   );
-  const usage = summarizeUsage(useEnvironmentProviders(), connectedIds);
+  const currentAccount = parseProviderKey(
+    useQuietThreadShellSelector(
+      resolveThreadRouteRef(useParams({ strict: false })),
+      threadProviderKey,
+    ),
+  );
+  const usage = summarizeUsage(useEnvironmentProviders(), connectedIds, currentAccount);
   const serverConfigs = useServerConfigs();
   const machine = worstMachineLevel(
     [...connectedIds].map((environmentId) => serverConfigs.get(environmentId)?.hostPressure),
@@ -194,6 +212,7 @@ function StatusBarContent() {
           <span className="truncate">{connectionText}</span>
         </StatusButton>
       )}
+      {hidden.has("projects") ? null : <ProjectSwitcher />}
       {hidden.has("workspace") ? null : <WorkspaceStatus />}
       {hidden.has("agents") ? null : (
         <>
@@ -236,7 +255,11 @@ function StatusBarContent() {
             <UsageChipButton
               key={chip.key}
               chip={chip}
-              onClick={() => void navigate({ to: "/usage" })}
+              onClick={() => {
+                // Opens on Limits, as the thread details usage rows do.
+                saveUsagePagePreferences({ ...readUsagePagePreferences(), metric: "limits" });
+                void navigate({ to: "/usage" });
+              }}
             />
           ))}
     </footer>

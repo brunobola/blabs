@@ -7,6 +7,7 @@ import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { cn } from "~/lib/utils";
 import { isBlabsDesktop } from "~/fork/blabs";
+import { ProviderUsageRing, ProviderUsageTooltipLines } from "~/fork/ProviderUsageRing";
 import type { MessageResolver } from "../../i18n/messages";
 import {
   isProviderInstancePickerReady,
@@ -123,6 +124,7 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
               : "color-mix(in oklab, var(--muted) 30%, transparent)"
         }
       />
+      <ProviderUsageRing provider={props.entry.snapshot} />
     </Toolbar.Button>
   );
 
@@ -138,6 +140,7 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
           align="center"
         >
           {tooltip}
+          <ProviderUsageTooltipLines provider={props.entry.snapshot} />
         </TooltipPopup>
       </Tooltip>
     </div>
