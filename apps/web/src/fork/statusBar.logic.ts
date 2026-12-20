@@ -145,49 +145,103 @@ export interface UsageChipWindow {
   readonly window: ServerProviderUsageWindow;
 }
 
-/** Same thresholds as the thread details usage rows. */
+/**
+ * The BolaLabs theme's meter thresholds, shared by the status bar and the picker rings.
+ * Upstream's thread details turn amber at 20% and red at 10%; the earlier warning leaves time to switch.
+ */
 export function usageTone(left: number): StatusTone {
-  if (left <= 10) return "error";
-  if (left <= 20) return "warning";
+  if (left < 15) return "error";
+  if (left < 35) return "warning";
   return "ok";
+}
+
+export interface ProviderUsage {
+  /** Room left in the tightest window, 0-100. */
+  readonly left: number;
+  readonly tone: StatusTone;
+  readonly resetsAt: string | null;
+  readonly windows: ReadonlyArray<UsageChipWindow>;
+}
+
+/** The usage one provider account reports, or null when it reports none we can show. */
+export function tightestUsage(provider: ServerProvider): ProviderUsage | null {
+  if (providersWithLimits([provider]).length === 0) return null;
+  const limits = provider.usageLimits;
+  const windows = (limits?.windows ?? []).filter(isShownWindow);
+  if (limits === undefined || limits.unavailable !== undefined || windows.length === 0) return null;
+  const shown = windows.map((window) => ({
+    label: window.label,
+    left: remainingPercent(window),
+    resetsAt: window.resetsAt ?? null,
+    window,
+  }));
+  const tightest = shown.reduce((worst, window) => (window.left < worst.left ? window : worst));
+  return {
+    left: tightest.left,
+    tone: usageTone(tightest.left),
+    resetsAt: tightest.resetsAt,
+    windows: shown,
+  };
+}
+
+/** The account a thread runs on, the same rule the composer uses. */
+export interface ProviderTarget {
+  readonly environmentId: EnvironmentId;
+  readonly instanceId: string;
+}
+
+/** A string, so a status bar selector re-renders only when the open thread changes account. */
+export function threadProviderKey(
+  thread: Pick<EnvironmentThreadShell, "environmentId" | "modelSelection" | "runtime"> | null,
+): string | null {
+  if (thread === null) return null;
+  const instanceId = thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId;
+  return `${thread.environmentId}\u0000${instanceId}`;
+}
+
+export function parseProviderKey(key: string | null): ProviderTarget | null {
+  if (key === null) return null;
+  const [environmentId, instanceId] = key.split("\u0000");
+  if (!environmentId || !instanceId) return null;
+  return { environmentId: environmentId as EnvironmentId, instanceId };
 }
 
 const MAX_USAGE_CHIPS = 3;
 
+/**
+ * One chip per account, tightest first. The open thread's account, when given, goes first
+ * even if others are tighter: it is the one the next message spends.
+ */
 export function summarizeUsage(
   providersByEnvironment: ReadonlyMap<EnvironmentId, ReadonlyArray<ServerProvider>>,
   connectedEnvironmentIds: ReadonlySet<EnvironmentId>,
+  current: ProviderTarget | null = null,
 ): ReadonlyArray<UsageChip> {
   const chips = new Map<string, UsageChip>();
+  let currentKey: string | null = null;
   for (const [environmentId, providers] of providersByEnvironment) {
     if (!connectedEnvironmentIds.has(environmentId)) continue;
-    for (const provider of providersWithLimits(providers)) {
-      const limits = provider.usageLimits;
-      const windows = (limits?.windows ?? []).filter(isShownWindow);
-      if (limits === undefined || limits.unavailable !== undefined || windows.length === 0)
-        continue;
+    for (const provider of providers) {
+      const usage = tightestUsage(provider);
+      if (usage === null) continue;
       // The same login seen from two environments is one account.
-      const key = limits.credentialFingerprint ?? `${environmentId}:${provider.instanceId}`;
+      const key =
+        provider.usageLimits?.credentialFingerprint ?? `${environmentId}:${provider.instanceId}`;
+      if (
+        current !== null &&
+        current.environmentId === environmentId &&
+        current.instanceId === provider.instanceId
+      ) {
+        currentKey = key;
+      }
       if (chips.has(key)) continue;
-      const shown = windows.map((window) => ({
-        label: window.label,
-        left: remainingPercent(window),
-        resetsAt: window.resetsAt ?? null,
-        window,
-      }));
-      const tightest = shown.reduce((worst, window) => (window.left < worst.left ? window : worst));
-      const left = tightest.left;
-      chips.set(key, {
-        key,
-        name: resolveProviderInstanceDisplayName(provider),
-        left,
-        tone: usageTone(left),
-        resetsAt: tightest.resetsAt,
-        windows: shown,
-      });
+      chips.set(key, { key, name: resolveProviderInstanceDisplayName(provider), ...usage });
     }
   }
-  return [...chips.values()].toSorted((a, b) => a.left - b.left).slice(0, MAX_USAGE_CHIPS);
+  const sorted = [...chips.values()].toSorted((a, b) => a.left - b.left);
+  const first = currentKey === null ? undefined : chips.get(currentKey);
+  if (first === undefined) return sorted.slice(0, MAX_USAGE_CHIPS);
+  return [first, ...sorted.filter((chip) => chip !== first)].slice(0, MAX_USAGE_CHIPS);
 }
 
 /** Model-specific windows only apply to some threads, so the bar leaves them to the thread view. */

@@ -94,3 +94,39 @@ it("opens on Favorites and recent with the last used model tagged", async () => 
   expect(rows.elements()[0]?.textContent).toContain("Recent");
   recentModels.current = [];
 });
+
+it("rings each account on the provider rail with the usage it has left", async () => {
+  const [labs, work] = entries;
+  const withUsage = [
+    {
+      ...labs!,
+      snapshot: {
+        ...labs!.snapshot,
+        usageLimits: {
+          checkedAt: "2026-01-01T00:00:00.000Z",
+          windows: [{ id: "s", kind: "session", label: "Session", usedPercent: 70 }],
+        },
+      },
+    },
+    work!,
+  ] as typeof entries;
+  await using screen = await render(
+    <ProviderModelPicker
+      environmentId={null}
+      activeInstanceId={labs!.instanceId}
+      model="opus"
+      lockedProvider={null}
+      instanceEntries={withUsage}
+      modelOptionsByInstance={options}
+      onInstanceModelChange={() => {}}
+    />,
+  );
+  await screen.getByRole("button", { name: "Claude Opus", exact: true }).click();
+
+  const ringOf = (instanceId: string) =>
+    document.querySelector(`[data-model-picker-provider="${instanceId}"] [data-blabs-usage-ring]`);
+  await vi.waitFor(() => expect(ringOf(labs!.instanceId)).not.toBeNull());
+  expect(ringOf(labs!.instanceId)?.getAttribute("data-blabs-usage-ring")).toBe("warning");
+  // No usage reported: no ring, never a made-up full one.
+  expect(ringOf(work!.instanceId)).toBeNull();
+});

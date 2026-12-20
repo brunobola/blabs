@@ -6,9 +6,12 @@ import {
   agentActivityKey,
   parseAgentActivity,
   parseHiddenItems,
+  parseProviderKey,
   summarizeConnections,
   summarizeUsage,
   summarizeWorkspace,
+  threadProviderKey,
+  tightestUsage,
   usageTone,
   worstMachineLevel,
 } from "./statusBar.logic";
@@ -198,8 +201,8 @@ describe("summarizeUsage", () => {
 });
 
 describe("helpers", () => {
-  it("uses the thread details thresholds", () => {
-    expect([usageTone(50), usageTone(20), usageTone(10)]).toEqual(["ok", "warning", "error"]);
+  it("uses the BolaLabs theme thresholds", () => {
+    expect([35, 34, 15, 14].map(usageTone)).toEqual(["ok", "warning", "warning", "error"]);
   });
 
   it("reports the worst machine pressure", () => {
@@ -254,5 +257,75 @@ describe("summarizeWorkspace", () => {
     expect(
       summarizeWorkspace({ branch: "main", worktreePath: null, status: status({ isRepo: false }) }),
     ).toBeNull();
+  });
+});
+
+describe("open thread account", () => {
+  const providers = new Map([
+    [
+      LOCAL,
+      [
+        provider("tight-a", [{ label: "Session", usedPercent: 95 }]),
+        provider("tight-b", [{ label: "Session", usedPercent: 90 }]),
+        provider("tight-c", [{ label: "Session", usedPercent: 85 }]),
+        provider("roomy", [{ label: "Session", usedPercent: 10 }]),
+      ],
+    ],
+  ]);
+
+  it("puts the open thread's account first, even when others are tighter", () => {
+    const chips = summarizeUsage(providers, new Set([LOCAL]), {
+      environmentId: LOCAL,
+      instanceId: "roomy",
+    });
+    expect(chips.map((chip) => chip.name)).toEqual(["roomy", "tight-a", "tight-b"]);
+  });
+
+  it("keeps the usual order when the account is already shown or reports nothing", () => {
+    const shown = summarizeUsage(providers, new Set([LOCAL]), {
+      environmentId: LOCAL,
+      instanceId: "tight-b",
+    });
+    expect(shown.map((chip) => chip.name)).toEqual(["tight-b", "tight-a", "tight-c"]);
+    const unknown = summarizeUsage(providers, new Set([LOCAL]), {
+      environmentId: LOCAL,
+      instanceId: "missing",
+    });
+    expect(unknown.map((chip) => chip.name)).toEqual(["tight-a", "tight-b", "tight-c"]);
+  });
+
+  it("reads the running account before the selected one", () => {
+    const key = threadProviderKey(
+      shell("a", {
+        modelSelection: { instanceId: "selected" },
+        runtime: { status: "running", providerInstanceId: "running" },
+      } as Partial<EnvironmentThreadShell>),
+    );
+    expect(parseProviderKey(key)).toEqual({ environmentId: LOCAL, instanceId: "running" });
+    expect(parseProviderKey(threadProviderKey(null))).toBeNull();
+  });
+});
+
+describe("tightestUsage", () => {
+  it("reports the tightest shown window for the picker ring", () => {
+    const usage = tightestUsage(
+      provider("codex", [
+        { label: "Session", usedPercent: 40 },
+        { label: "Weekly", usedPercent: 70 },
+        { label: "Pro", usedPercent: 99, modelIds: ["x"] },
+      ]),
+    );
+    expect(usage).toMatchObject({ left: 30, tone: "warning" });
+    expect(usage?.windows.map((window) => window.label)).toEqual(["Session", "Weekly"]);
+  });
+
+  it("shows nothing for a disabled account or one without usage", () => {
+    expect(
+      tightestUsage({
+        ...provider("codex", [{ label: "Session", usedPercent: 1 }]),
+        enabled: false,
+      }),
+    ).toBeNull();
+    expect(tightestUsage(provider("codex", []))).toBeNull();
   });
 });
