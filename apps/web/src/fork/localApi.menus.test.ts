@@ -80,7 +80,7 @@ describe("LocalApi menus in Blabs", () => {
     const nativeShow = vi.fn(async () => "rename" as const);
     Object.defineProperty(testWindow(), "desktopBridge", {
       configurable: true,
-      value: { showContextMenu: nativeShow },
+      value: { showContextMenu: nativeShow, getClientPlatform: () => "win32" },
     });
     showContextMenuFallbackMock.mockResolvedValue(null);
     const { createLocalApi, setThemedContextMenus } = await import("../localApi");
@@ -102,7 +102,7 @@ describe("LocalApi menus in Blabs", () => {
     const nativeShow = vi.fn(async (_items: readonly ContextMenuItem[]) => null);
     Object.defineProperty(testWindow(), "desktopBridge", {
       configurable: true,
-      value: { showContextMenu: nativeShow },
+      value: { showContextMenu: nativeShow, getClientPlatform: () => "win32" },
     });
     vi.stubGlobal("document", {
       documentElement: { classList: { contains: (name: string) => name === "dark" } },

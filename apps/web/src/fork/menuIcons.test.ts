@@ -1,4 +1,5 @@
 import type { ContextMenuItem } from "@t3tools/contracts";
+import { mSource } from "gt-react";
 import { describe, expect, it } from "vite-plus/test";
 
 import { buildBulkTitleRegenerationContextMenuItem } from "../components/Sidebar.logic";
@@ -26,7 +27,7 @@ const multiSelectMenu: ContextMenuItem<string>[] = [
       { id: "snooze:custom", label: "Custom…", separatorBefore: true },
     ],
   },
-  buildBulkTitleRegenerationContextMenuItem({ supportedCount: 2, actionableCount: 2 })!,
+  buildBulkTitleRegenerationContextMenuItem({ supportedCount: 2, actionableCount: 2 }, mSource)!,
   { id: "mark-unread", label: "Mark unread (2)" },
   { id: "delete", label: "Delete (2)", destructive: true },
 ];

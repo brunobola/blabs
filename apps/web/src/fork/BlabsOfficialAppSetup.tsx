@@ -4,11 +4,10 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { DesktopOfficialAppBridge, OfficialAppStatus } from "@t3tools/contracts";
-import { T, useGT } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 import { useEffect, useState } from "react";
 
 import { DESKTOP_DOWNLOAD_URL } from "~/branding";
-import { m } from "~/i18n/messages";
 import { Button } from "../components/ui/button";
 import { EmptyDescription, EmptyHeader, EmptyTitle } from "../components/ui/empty";
 import { Spinner } from "../components/ui/spinner";
@@ -54,6 +53,7 @@ type Busy = "launching" | "connecting" | null;
 
 export function OfficialAppSetup({ bridge }: { readonly bridge: DesktopOfficialAppBridge }) {
   const gt = useGT();
+  const m = useMessages();
   const [status, setStatus] = useOfficialAppStatus(bridge);
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
