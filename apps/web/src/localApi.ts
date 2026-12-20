@@ -4,7 +4,7 @@ import type {
   ContextMenuSource,
   LocalApi,
 } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { getMessages, msg } from "gt-react";
 
 import { isWebUrl } from "./browser/webUrl";
 import { requestConfirmDialog } from "./confirmDialog";
@@ -16,7 +16,6 @@ import {
 import { readBrowserClientSettings, writeBrowserClientSettings } from "./clientPersistenceStorage";
 import { syncInAppEditMenu } from "./fork/inAppEditMenu";
 import { withForkMenuIcons } from "./fork/menuIcons";
-import { m } from "./i18n/messages";
 
 let cachedApi: LocalApi | undefined;
 let themedContextMenus = false;
@@ -72,6 +71,7 @@ export function createLocalApi(): LocalApi {
     },
     shell: {
       openExternal: async (url) => {
+        const m = await getMessages();
         if (window.desktopBridge) {
           const opened = await window.desktopBridge.openExternal(url);
           if (!opened) {
@@ -93,6 +93,7 @@ export function createLocalApi(): LocalApi {
         link.click();
       },
       openSystemSettings: async (pane) => {
+        const m = await getMessages();
         if (!window.desktopBridge) {
           throw new Error(m(msg("Unable to open System Settings.")));
         }
@@ -107,9 +108,16 @@ export function createLocalApi(): LocalApi {
         items: readonly ContextMenuItem<T>[],
         position?: { x: number; y: number },
         source?: ContextMenuSource,
+        options?: { minWidth: number },
       ): Promise<T | null> => {
+        const m = await getMessages();
         const menu = withForkMenuIcons(items);
-        if (window.desktopBridge && !themedContextMenus) {
+        // macOS always uses the themed menu upstream; the fork setting picks it elsewhere.
+        if (
+          window.desktopBridge &&
+          !themedContextMenus &&
+          window.desktopBridge.getClientPlatform() !== "darwin"
+        ) {
           const withIcons = drawsNativeMenuIcons() ? withNativeMenuIcons(menu) : menu;
           return window.desktopBridge.showContextMenu(
             withIcons,
@@ -117,9 +125,8 @@ export function createLocalApi(): LocalApi {
             source,
           ) as Promise<T | null>;
         }
-        return showContextMenuFallback(menu, position, source);
+        return showContextMenuFallback(menu, position, source, m, options?.minWidth);
       },
-      // Unlike native menus, the DOM fallback needs dismissal when underlying state disappears.
       close: async () => {
         dismissContextMenu();
       },
