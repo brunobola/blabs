@@ -34,6 +34,7 @@ import { environmentThreadShells } from "~/state/threads";
 import { vcsEnvironment } from "~/state/vcs";
 import { buildThreadRouteParams, resolveThreadRouteRef } from "~/threadRoutes";
 import { isBlabsDesktop } from "./blabs";
+import { ProjectSwitcher } from "./ProjectSwitcher";
 import {
   agentActivityKey,
   parseAgentActivity,
@@ -211,6 +212,7 @@ function StatusBarContent() {
           <span className="truncate">{connectionText}</span>
         </StatusButton>
       )}
+      {hidden.has("projects") ? null : <ProjectSwitcher />}
       {hidden.has("workspace") ? null : <WorkspaceStatus />}
       {hidden.has("agents") ? null : (
         <>

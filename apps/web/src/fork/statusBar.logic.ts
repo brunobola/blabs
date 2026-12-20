@@ -17,11 +17,19 @@ import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-st
 
 // Fork-only. Everything here reads state the server already pushes; nothing polls.
 
-export const STATUS_BAR_ITEMS = ["connection", "workspace", "agents", "usage", "machine"] as const;
+export const STATUS_BAR_ITEMS = [
+  "connection",
+  "projects",
+  "workspace",
+  "agents",
+  "usage",
+  "machine",
+] as const;
 export type StatusBarItem = (typeof STATUS_BAR_ITEMS)[number];
 
 export const STATUS_BAR_ITEM_LABELS: Record<StatusBarItem, string | Msg> = {
   connection: msg({ context: "status bar item: server connection" })`Connection`,
+  projects: msg({ context: "status bar item: pinned projects to switch between" })`Pinned projects`,
   workspace: msg({
     context: "status bar item: the open thread's git branch and worktree",
   })`Branch and worktree`,
