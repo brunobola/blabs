@@ -103,6 +103,13 @@ logótipo nem os ícones do T3 Code. Instala-se ao lado da app oficial sem colid
   saem de `NATIVE_MENU_ICONS`: depois de o mudar, correr `node fork/brand/generate-menu-icons.mjs`
   (com o Node do projeto) e fazer commit do `nativeMenuIconImages.generated.ts`.
 
+- **Branches por acabar:** antes de concluir ou arquivar uma thread, o Blabs avisa se a branch tem
+  ficheiros por commitar, commits por enviar ou se falta o PR (`apps/web/src/fork/unfinishedWork.ts`,
+  definição em Settings → General → Confirmations). Corre só no cliente, com RPCs que o servidor
+  oficial já tem, e só lê o Git nesse momento. Não pôr esta informação nas linhas da barra lateral:
+  obrigaria a um estado Git completo por thread. O `refsRevision` do estado só existe enquanto o
+  servidor vigia o ramo, por isso não serve para saber se o remoto foi lido.
+
 Primeira vez, depois de instalar: no ecrã inicial do Blabs, **Connect to T3 Code on this PC** (ou
 **Open T3 Code**, se a app oficial estiver fechada). O Blabs corre `t3 auth pairing create` da app
 oficial contra `~/.t3` (validade 5 min, etiqueta "Blabs on this PC") e usa o fluxo normal de

@@ -8734,7 +8734,13 @@
       "plural",
       {
         "one": ["Falha ao gerar novamente ", ["failed"], " de ", ["total"], " título de thread"],
-        "other": ["Falha ao gerar novamente ", ["failed"], " de ", ["total"], " títulos de threads"]
+        "other": [
+          "Falha ao gerar novamente ",
+          ["failed"],
+          " de ",
+          ["total"],
+          " títulos de threads"
+        ]
       }
     ]
   ],
@@ -9739,6 +9745,10 @@
   "32cf7644d9c2ba41": "Padrão",
   "ec8f64656b3d83a8": "Ativado",
   "5247616dc4bf5c38": "Desativado",
+  "756935b969f55210": "Threads em um worktree",
+  "a5c510be6394cee8": "Todas as threads",
+  "2791d2d98c4b626a": "Antes de concluir ou arquivar uma thread, pergunta se o branch dela tem arquivos sem commit, commits sem push ou nenhum pull request. O Git só é lido nesse momento.",
+  "7170b6f26946297b": "Branches não finalizados",
   "d8f19562174b57a4": "Opções",
   "3fbd7249c987df12": "Esforço",
   "0ed645b93e33d0b7": "Rápido",
@@ -12477,7 +12487,6 @@
   "d4f11bddd5433567": "Senha do arquivo",
   "51cbb1c3dc221ce0": "Desbloquear",
   "d3712f31ab236465": "Este arquivo não está disponível.",
-  "ab509a2147a0e814": "Mostrar e-mail",
   "7cf00bd57f039338": "Arquivo",
   "d78cfeb7477ba03b": "Esta conexão não pode ler arquivos do host.",
   "9fff0b93f46f5dc7": "Abrir o arquivo no navegador de pré-visualização",
@@ -21401,6 +21410,7 @@
   "346ee1f3b271675a": "perguntar antes thread seção de fixadas",
   "0c4d2d7a98d21e38": "perguntar antes thread segundo clique ação inline",
   "897996e9c77ad677": "perguntar antes thread histórico do chat",
+  "6a233839b6844fa9": "perguntar antes de concluir arquivar thread arquivos sem commit push pull request worktree",
   "d5a157cc8a5c372f": "confirmação app desktop sair imediato manter pressionado clique duplo pressionar duas vezes",
   "2446344cc0192553": "títulos gerados de threads controle de versão conteúdo provedor padrão",
   "d503b7b5c884e329": "títulos gerados de threads prompt estilo personalizado nomenclatura renomear gerar novamente",
@@ -23903,14 +23913,12 @@
   "e6f77dca46cfe1f0": "Raciocínio profundo · mais lento",
   "ffe335231ad72e68": "Profundidade máxima · lento, usa mais tokens",
   "ba565f5ffe96c9a2": "Raciocínio mais longo · use com moderação",
-  "549f01a9e4d618be": "De",
-  "1e33435f51081c54": "Para",
-  "128bc0896dd8fa67": "Cc",
-  "e98119ce67a23d9f": "Data",
-  "30452016a248782a": "(sem assunto)",
-  "509a461bc24d0107": "Anexos",
-  "1c932c58f69d6124": "Este e-mail não tem texto legível.",
-  "2312f538de4baa87": "Mensagem de e-mail",
+  "10936a502e1aa00b": ["Finalizando \"", ["title"], "\""],
+  "3dedeaf67db25c43": "Não foi possível finalizar o branch",
+  "c11f30de6787dae8": "Pedir ao agente",
+  "04532a40429bb8f3": "A thread é concluída sozinha quando isto for mesclado.",
+  "1b641f2cae80d86a": "Abrir",
+  "3df769934c1f093a": "Não foi possível iniciar o agente",
   "08725636242f9917": [
     "A importação do histórico só está disponível no app de desktop ",
     ["app"],
@@ -24158,6 +24166,83 @@
   "625765519a93ad27": "Não foi possível copiar o nome do branch",
   "0b4c0398e7e561e9": "detached",
   "56eb5a258eddc0d7": "Uma barra fina embaixo com as conexões, o branch e a worktree da thread aberta, os agentes trabalhando ou que precisam de você, o uso restante e a carga da máquina. Clique com o botão direito para escolher o que ela mostra.",
+  "9bfb06fb47f757bb": ["e mais ", ["count"]],
+  "1aaf17f5ad5336b0": ["O agente ainda está trabalhando em \"", ["title"], "\"."],
+  "3857e86b2a126cd1": [
+    [
+      "term",
+      "select",
+      {
+        "cr": [
+          "\"",
+          ["title"],
+          "\" é concluída sozinha quando a solicitação de alteração dela for mesclada."
+        ],
+        "mr": ["\"", ["title"], "\" é concluída sozinha quando o merge request dela for mesclado."],
+        "other": [
+          "\"",
+          ["title"],
+          "\" é concluída sozinha quando o pull request dela for mesclado."
+        ]
+      }
+    ]
+  ],
+  "b72430816ae66c89": ["Finalize o branch primeiro ou conclua \"", ["title"], "\" como está."],
+  "fd5ce312b075774b": ["Finalize o branch primeiro ou arquive \"", ["title"], "\" como está."],
+  "3a7ce761ba212566": "O agente pode fazer commit, executar as verificações e deixar o branch pronto para revisão.",
+  "2d310d4a97e4fa0e": [
+    "O agente pode trazer ",
+    ["base"],
+    ", resolver conflitos, executar as verificações e deixar o branch pronto para revisão."
+  ],
+  "264aa7d2a1f1adbd": "Concluir mesmo assim",
+  "6d4d6ae1fb8a890a": "Arquivar mesmo assim",
+  "0f007490d6d49731": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " branch não está finalizado"],
+        "other": [["count"], " branches não estão finalizados"]
+      }
+    ]
+  ],
+  "223b42d96bbfbadd": "Nenhum branch",
+  "7a097e5c2aabb48f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " arquivo sem commit"],
+        "other": [["count"], " arquivos sem commit"]
+      }
+    ]
+  ],
+  "98b5c319c064cc29": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " commit sem push"],
+        "other": [["count"], " commits sem push"]
+      }
+    ]
+  ],
+  "899f513a68ddaa31": [
+    [
+      "term",
+      "select",
+      {
+        "cr": "Ainda sem solicitação de alteração",
+        "mr": "Ainda sem merge request",
+        "other": "Ainda sem pull request"
+      }
+    ]
+  ],
+  "f41f5792fc61b48b": "Este branch não está finalizado",
+  "ab0de637b1a3ab64": "Mantenha estas threads abertas para finalizá-las uma por vez. As outras da seleção não são afetadas.",
+  "d764b779176ac55f": "Manter abertas",
+  "b9e78dfa4fe90e9b": "Verificando o remoto…",
   "32831f16fcfb794f": "Recente",
   "419adf8861ba506d": "Marque um modelo com estrela para fixá-lo aqui. Os modelos que você usa também aparecem aqui.",
   "c7612a4027766d1a": "Favoritos e recentes",
@@ -24166,5 +24251,14 @@
   "0f42d659cf9d6217": "embaixo rodapé uso limites agentes trabalhando conexão máquina carga barra de status",
   "55b360afbc8f432f": "Importar histórico dos agentes",
   "c57843af7cac4565": "importar sessões antigas histórico sincronizar organizar gerenciador de sessões",
-  "1b8d12f1c3904289": ["Início do ", ["appName"]]
+  "1b8d12f1c3904289": ["Início do ", ["appName"]],
+  "ab509a2147a0e814": "Mostrar e-mail",
+  "549f01a9e4d618be": "De",
+  "1e33435f51081c54": "Para",
+  "128bc0896dd8fa67": "Cc",
+  "e98119ce67a23d9f": "Data",
+  "30452016a248782a": "(sem assunto)",
+  "509a461bc24d0107": "Anexos",
+  "1c932c58f69d6124": "Este e-mail não tem texto legível.",
+  "2312f538de4baa87": "Mensagem de e-mail"
 }

@@ -10695,6 +10695,10 @@
   "32cf7644d9c2ba41": "Domyślne",
   "ec8f64656b3d83a8": "Włączone",
   "5247616dc4bf5c38": "Wyłączone",
+  "756935b969f55210": "Wątki w worktree",
+  "a5c510be6394cee8": "Wszystkie wątki",
+  "2791d2d98c4b626a": "Przed dokończeniem lub archiwizacją wątku pyta, jeśli jego gałąź ma niezacommitowane pliki, niewypchnięte commity lub nie ma pull requesta. Git jest odczytywany tylko w tym momencie.",
+  "7170b6f26946297b": "Nieukończone gałęzie",
   "d8f19562174b57a4": "Opcje",
   "3fbd7249c987df12": "Wysiłek",
   "0ed645b93e33d0b7": "Szybki",
@@ -13530,7 +13534,6 @@
   "d4f11bddd5433567": "Hasło pliku",
   "51cbb1c3dc221ce0": "Odblokuj",
   "d3712f31ab236465": "Ten plik jest niedostępny.",
-  "ab509a2147a0e814": "Pokaż e-mail",
   "7cf00bd57f039338": "Plik",
   "d78cfeb7477ba03b": "To połączenie nie może odczytać plików hosta.",
   "9fff0b93f46f5dc7": "Otwórz plik w przeglądarce podglądu",
@@ -22917,6 +22920,7 @@
   "346ee1f3b271675a": "pytaj przed wątkiem przypięta sekcja",
   "0c4d2d7a98d21e38": "pytaj przed wątkiem drugie kliknięcie akcja w wierszu",
   "897996e9c77ad677": "pytaj przed wątkiem historia czatu",
+  "6a233839b6844fa9": "pytaj przed dokończeniem archiwizacją wątku niezacommitowane pliki commit push pull request worktree",
   "d5a157cc8a5c372f": "potwierdzenie aplikacja desktopowa wyjście bezpośrednie przytrzymaj podwójne kliknięcie naciśnij dwukrotnie",
   "2446344cc0192553": "generowane tytuły wątków kontrola wersji treść domyślny dostawca",
   "d503b7b5c884e329": "generowane tytuły wątków prompt własny styl nazewnictwo zmień nazwę wygeneruj ponownie",
@@ -25589,14 +25593,12 @@
   "e6f77dca46cfe1f0": "Głębokie rozumowanie · wolniej",
   "ffe335231ad72e68": "Maksymalna głębia · wolno, zużywa najwięcej tokenów",
   "ba565f5ffe96c9a2": "Najdłuższe myślenie · używaj oszczędnie",
-  "549f01a9e4d618be": "Od",
-  "1e33435f51081c54": "Do",
-  "128bc0896dd8fa67": "DW",
-  "e98119ce67a23d9f": "Data",
-  "30452016a248782a": "(brak tematu)",
-  "509a461bc24d0107": "Załączniki",
-  "1c932c58f69d6124": "Ten e-mail nie zawiera czytelnego tekstu.",
-  "2312f538de4baa87": "Wiadomość e-mail",
+  "10936a502e1aa00b": ["Kończenie „", ["title"], "”"],
+  "3dedeaf67db25c43": "Nie udało się ukończyć gałęzi",
+  "c11f30de6787dae8": "Poproś agenta",
+  "04532a40429bb8f3": "Wątek zostanie dokończony automatycznie po scaleniu.",
+  "1b641f2cae80d86a": "Otwórz",
+  "3df769934c1f093a": "Nie udało się uruchomić agenta",
   "08725636242f9917": [
     "Import historii jest dostępny tylko w aplikacji desktopowej ",
     ["app"],
@@ -25872,6 +25874,85 @@
   "625765519a93ad27": "Nie udało się skopiować nazwy gałęzi",
   "0b4c0398e7e561e9": "detached",
   "56eb5a258eddc0d7": "Cienki pasek na dole z połączeniami, gałęzią i worktree otwartego wątku, agentami, którzy pracują lub czekają na Ciebie, pozostałym limitem i obciążeniem komputera. Kliknij prawym przyciskiem, aby wybrać, co pokazuje.",
+  "9bfb06fb47f757bb": ["i jeszcze ", ["count"]],
+  "1aaf17f5ad5336b0": ["Agent nadal pracuje w „", ["title"], "”."],
+  "3857e86b2a126cd1": [
+    [
+      "term",
+      "select",
+      {
+        "cr": ["„", ["title"], "” zostanie dokończony automatycznie po scaleniu zgłoszenia zmian."],
+        "mr": ["„", ["title"], "” zostanie dokończony automatycznie po scaleniu merge requesta."],
+        "other": ["„", ["title"], "” zostanie dokończony automatycznie po scaleniu pull requesta."]
+      }
+    ]
+  ],
+  "b72430816ae66c89": ["Najpierw ukończ gałąź albo dokończ „", ["title"], "” w obecnym stanie."],
+  "fd5ce312b075774b": [
+    "Najpierw ukończ gałąź albo zarchiwizuj „",
+    ["title"],
+    "” w obecnym stanie."
+  ],
+  "3a7ce761ba212566": "Agent może zacommitować zmiany, uruchomić testy i przygotować gałąź do recenzji.",
+  "2d310d4a97e4fa0e": [
+    "Agent może dołączyć ",
+    ["base"],
+    ", rozwiązać konflikty, uruchomić testy i przygotować gałąź do recenzji."
+  ],
+  "264aa7d2a1f1adbd": "Dokończ mimo to",
+  "6d4d6ae1fb8a890a": "Zarchiwizuj mimo to",
+  "0f007490d6d49731": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " gałąź nie jest ukończona"],
+        "few": [["count"], " gałęzie nie są ukończone"],
+        "many": [["count"], " gałęzi nie jest ukończonych"],
+        "other": [["count"], " gałęzie nie są ukończone"]
+      }
+    ]
+  ],
+  "223b42d96bbfbadd": "Brak gałęzi",
+  "7a097e5c2aabb48f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " niezacommitowany plik"],
+        "few": [["count"], " niezacommitowane pliki"],
+        "many": [["count"], " niezacommitowanych plików"],
+        "other": [["count"], " niezacommitowane pliki"]
+      }
+    ]
+  ],
+  "98b5c319c064cc29": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " niewypchnięty commit"],
+        "few": [["count"], " niewypchnięte commity"],
+        "many": [["count"], " niewypchniętych commitów"],
+        "other": [["count"], " niewypchnięte commity"]
+      }
+    ]
+  ],
+  "899f513a68ddaa31": [
+    [
+      "term",
+      "select",
+      {
+        "cr": "Nie ma jeszcze zgłoszenia zmian",
+        "mr": "Nie ma jeszcze merge requesta",
+        "other": "Nie ma jeszcze pull requesta"
+      }
+    ]
+  ],
+  "f41f5792fc61b48b": "Ta gałąź nie jest ukończona",
+  "ab0de637b1a3ab64": "Pozostaw te wątki otwarte, aby ukończyć je po kolei. Nie wpływa to na pozostałe zaznaczone wątki.",
+  "d764b779176ac55f": "Pozostaw otwarte",
+  "b9e78dfa4fe90e9b": "Sprawdzanie zdalnego repozytorium…",
   "32831f16fcfb794f": "Ostatnio",
   "419adf8861ba506d": "Oznacz model gwiazdką, aby go tu przypiąć. Używane modele też się tu pojawiają.",
   "c7612a4027766d1a": "Ulubione i ostatnie",
@@ -25880,5 +25961,14 @@
   "0f42d659cf9d6217": "dół stopka użycie limity agenci praca połączenie komputer obciążenie pasek stanu",
   "55b360afbc8f432f": "Importuj historię agentów",
   "c57843af7cac4565": "importuj starsze sesje historia synchronizacja uporządkuj menedżer sesji",
-  "1b8d12f1c3904289": ["Strona główna ", ["appName"]]
+  "1b8d12f1c3904289": ["Strona główna ", ["appName"]],
+  "ab509a2147a0e814": "Pokaż e-mail",
+  "549f01a9e4d618be": "Od",
+  "1e33435f51081c54": "Do",
+  "128bc0896dd8fa67": "DW",
+  "e98119ce67a23d9f": "Data",
+  "30452016a248782a": "(brak tematu)",
+  "509a461bc24d0107": "Załączniki",
+  "1c932c58f69d6124": "Ten e-mail nie zawiera czytelnego tekstu.",
+  "2312f538de4baa87": "Wiadomość e-mail"
 }

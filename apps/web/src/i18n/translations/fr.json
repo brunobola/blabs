@@ -3442,7 +3442,13 @@
       "plural",
       {
         "one": ["Retirer le checkout « ", ["label"], " » et supprimer son fil (", ["count"], ") ?"],
-        "other": ["Retirer le checkout « ", ["label"], " » et supprimer ses ", ["count"], " fils ?"]
+        "other": [
+          "Retirer le checkout « ",
+          ["label"],
+          " » et supprimer ses ",
+          ["count"],
+          " fils ?"
+        ]
       }
     ]
   ],
@@ -9761,6 +9767,10 @@
   "32cf7644d9c2ba41": "Par défaut",
   "ec8f64656b3d83a8": "Activé",
   "5247616dc4bf5c38": "Désactivé",
+  "756935b969f55210": "Fils dans un worktree",
+  "a5c510be6394cee8": "Tous les fils",
+  "2791d2d98c4b626a": "Avant de clore ou d’archiver un fil, demande confirmation si sa branche a des fichiers non commités, des commits non poussés ou aucune pull request. Git n’est lu qu’à ce moment-là.",
+  "7170b6f26946297b": "Branches non terminées",
   "d8f19562174b57a4": "Options",
   "3fbd7249c987df12": "Effort",
   "0ed645b93e33d0b7": "Rapide",
@@ -12523,7 +12533,6 @@
   "d4f11bddd5433567": "Mot de passe du fichier",
   "51cbb1c3dc221ce0": "Déverrouiller",
   "d3712f31ab236465": "Ce fichier n’est pas disponible.",
-  "ab509a2147a0e814": "Afficher l’e-mail",
   "7cf00bd57f039338": "Fichier",
   "d78cfeb7477ba03b": "Cette connexion ne peut pas lire les fichiers de l’hôte.",
   "9fff0b93f46f5dc7": "Ouvrir le fichier dans le navigateur d’aperçu",
@@ -13362,7 +13371,10 @@
       "plural",
       {
         "one": [["count"], " fil importé. Une partie de l’historique n’a pas pu être importée."],
-        "other": [["count"], " fils importés. Une partie de l’historique n’a pas pu être importée."]
+        "other": [
+          ["count"],
+          " fils importés. Une partie de l’historique n’a pas pu être importée."
+        ]
       }
     ]
   ],
@@ -13914,7 +13926,13 @@
       "plural",
       {
         "one": ["Cette branche a ", ["formatted"], " commit de retard sur ", ["baseBranch"], "."],
-        "other": ["Cette branche a ", ["formatted"], " commits de retard sur ", ["baseBranch"], "."]
+        "other": [
+          "Cette branche a ",
+          ["formatted"],
+          " commits de retard sur ",
+          ["baseBranch"],
+          "."
+        ]
       }
     ]
   ],
@@ -21493,6 +21511,7 @@
   "346ee1f3b271675a": "demander avant fil section épinglée",
   "0c4d2d7a98d21e38": "demander avant fil second clic action en ligne",
   "897996e9c77ad677": "demander avant fil historique de discussion",
+  "6a233839b6844fa9": "demander avant de clore archiver fil fichiers non commités commit push pull request worktree",
   "d5a157cc8a5c372f": "confirmation app de bureau quitter direct maintenir double clic appuyer deux fois",
   "2446344cc0192553": "titres de fils générés gestion de versions contenu fournisseur par défaut",
   "d503b7b5c884e329": "titres de fils générés prompt style personnalisé nommage renommer régénérer",
@@ -23998,14 +24017,12 @@
   "e6f77dca46cfe1f0": "Réflexion approfondie · plus lent",
   "ffe335231ad72e68": "Profondeur maximale · lent, utilise le plus de jetons",
   "ba565f5ffe96c9a2": "Réflexion la plus longue · à utiliser avec parcimonie",
-  "549f01a9e4d618be": "De",
-  "1e33435f51081c54": "À",
-  "128bc0896dd8fa67": "Cc",
-  "e98119ce67a23d9f": "Date",
-  "30452016a248782a": "(sans objet)",
-  "509a461bc24d0107": "Pièces jointes",
-  "1c932c58f69d6124": "Cet e-mail ne contient aucun texte lisible.",
-  "2312f538de4baa87": "Message e-mail",
+  "10936a502e1aa00b": ["Finalisation de « ", ["title"], " »"],
+  "3dedeaf67db25c43": "Impossible de terminer la branche",
+  "c11f30de6787dae8": "Demander à l’agent",
+  "04532a40429bb8f3": "Le fil sera clos automatiquement après la fusion.",
+  "1b641f2cae80d86a": "Ouvrir",
+  "3df769934c1f093a": "L’agent n’a pas pu démarrer",
   "08725636242f9917": [
     "L'import de l'historique n'est disponible que dans l'app de bureau ",
     ["app"],
@@ -24259,6 +24276,87 @@
   "625765519a93ad27": "Impossible de copier le nom de la branche",
   "0b4c0398e7e561e9": "detached",
   "56eb5a258eddc0d7": "Une fine barre en bas avec les connexions, la branche et le worktree du fil ouvert, les agents qui travaillent ou ont besoin de vous, l’utilisation restante et la charge de la machine. Clic droit pour choisir ce qu’elle affiche.",
+  "9bfb06fb47f757bb": ["et ", ["count"], " de plus"],
+  "1aaf17f5ad5336b0": ["L’agent travaille encore dans « ", ["title"], " »."],
+  "3857e86b2a126cd1": [
+    [
+      "term",
+      "select",
+      {
+        "cr": [
+          "« ",
+          ["title"],
+          " » sera clos automatiquement une fois sa demande de modification fusionnée."
+        ],
+        "mr": [
+          "« ",
+          ["title"],
+          " » sera clos automatiquement une fois sa merge request fusionnée."
+        ],
+        "other": [
+          "« ",
+          ["title"],
+          " » sera clos automatiquement une fois sa pull request fusionnée."
+        ]
+      }
+    ]
+  ],
+  "b72430816ae66c89": ["Terminez d’abord la branche, ou clôturez « ", ["title"], " » en l’état."],
+  "fd5ce312b075774b": ["Terminez d’abord la branche, ou archivez « ", ["title"], " » en l’état."],
+  "3a7ce761ba212566": "L’agent peut commiter, lancer les vérifications et laisser la branche prête pour la revue.",
+  "2d310d4a97e4fa0e": [
+    "L’agent peut intégrer ",
+    ["base"],
+    ", résoudre les conflits, lancer les vérifications et laisser la branche prête pour la revue."
+  ],
+  "264aa7d2a1f1adbd": "Clore quand même",
+  "6d4d6ae1fb8a890a": "Archiver quand même",
+  "0f007490d6d49731": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " branche n’est pas terminée"],
+        "other": [["count"], " branches ne sont pas terminées"]
+      }
+    ]
+  ],
+  "223b42d96bbfbadd": "Aucune branche",
+  "7a097e5c2aabb48f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fichier non commité"],
+        "other": [["count"], " fichiers non commités"]
+      }
+    ]
+  ],
+  "98b5c319c064cc29": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " commit non poussé"],
+        "other": [["count"], " commits non poussés"]
+      }
+    ]
+  ],
+  "899f513a68ddaa31": [
+    [
+      "term",
+      "select",
+      {
+        "cr": "Pas encore de demande de modification",
+        "mr": "Pas encore de merge request",
+        "other": "Pas encore de pull request"
+      }
+    ]
+  ],
+  "f41f5792fc61b48b": "Cette branche n’est pas terminée",
+  "ab0de637b1a3ab64": "Gardez ces fils ouverts pour les terminer un par un. Les autres fils sélectionnés ne sont pas concernés.",
+  "d764b779176ac55f": "Garder ouverts",
+  "b9e78dfa4fe90e9b": "Vérification du dépôt distant…",
   "32831f16fcfb794f": "Récent",
   "419adf8861ba506d": "Ajoutez une étoile à un modèle pour l’épingler ici. Les modèles que vous utilisez apparaissent aussi ici.",
   "c7612a4027766d1a": "Favoris et récents",
@@ -24267,5 +24365,14 @@
   "0f42d659cf9d6217": "bas pied utilisation limites agents travail connexion machine charge barre d’état",
   "55b360afbc8f432f": "Importer l'historique des agents",
   "c57843af7cac4565": "importer anciennes sessions historique synchroniser ranger gestionnaire de sessions",
-  "1b8d12f1c3904289": ["Accueil ", ["appName"]]
+  "1b8d12f1c3904289": ["Accueil ", ["appName"]],
+  "ab509a2147a0e814": "Afficher l’e-mail",
+  "549f01a9e4d618be": "De",
+  "1e33435f51081c54": "À",
+  "128bc0896dd8fa67": "Cc",
+  "e98119ce67a23d9f": "Date",
+  "30452016a248782a": "(sans objet)",
+  "509a461bc24d0107": "Pièces jointes",
+  "1c932c58f69d6124": "Cet e-mail ne contient aucun texte lisible.",
+  "2312f538de4baa87": "Message e-mail"
 }
