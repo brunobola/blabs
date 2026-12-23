@@ -8734,13 +8734,7 @@
       "plural",
       {
         "one": ["Falha ao gerar novamente ", ["failed"], " de ", ["total"], " título de thread"],
-        "other": [
-          "Falha ao gerar novamente ",
-          ["failed"],
-          " de ",
-          ["total"],
-          " títulos de threads"
-        ]
+        "other": ["Falha ao gerar novamente ", ["failed"], " de ", ["total"], " títulos de threads"]
       }
     ]
   ],

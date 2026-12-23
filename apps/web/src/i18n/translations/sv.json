@@ -3388,13 +3388,7 @@
       "plural",
       {
         "one": ["Ta bort utcheckningen ”", ["label"], "” och radera dess ", ["count"], " tråd?"],
-        "other": [
-          "Ta bort utcheckningen ”",
-          ["label"],
-          "” och radera dess ",
-          ["count"],
-          " trådar?"
-        ]
+        "other": ["Ta bort utcheckningen ”", ["label"], "” och radera dess ", ["count"], " trådar?"]
       }
     ]
   ],

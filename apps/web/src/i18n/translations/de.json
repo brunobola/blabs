@@ -3454,13 +3454,7 @@
       "plural",
       {
         "one": ["Checkout „", ["label"], "“ entfernen und seinen ", ["count"], " Thread löschen?"],
-        "other": [
-          "Checkout „",
-          ["label"],
-          "“ entfernen und seine ",
-          ["count"],
-          " Threads löschen?"
-        ]
+        "other": ["Checkout „", ["label"], "“ entfernen und seine ", ["count"], " Threads löschen?"]
       }
     ]
   ],

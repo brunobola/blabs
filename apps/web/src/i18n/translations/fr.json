@@ -3442,13 +3442,7 @@
       "plural",
       {
         "one": ["Retirer le checkout « ", ["label"], " » et supprimer son fil (", ["count"], ") ?"],
-        "other": [
-          "Retirer le checkout « ",
-          ["label"],
-          " » et supprimer ses ",
-          ["count"],
-          " fils ?"
-        ]
+        "other": ["Retirer le checkout « ", ["label"], " » et supprimer ses ", ["count"], " fils ?"]
       }
     ]
   ],
@@ -13371,10 +13365,7 @@
       "plural",
       {
         "one": [["count"], " fil importé. Une partie de l’historique n’a pas pu être importée."],
-        "other": [
-          ["count"],
-          " fils importés. Une partie de l’historique n’a pas pu être importée."
-        ]
+        "other": [["count"], " fils importés. Une partie de l’historique n’a pas pu être importée."]
       }
     ]
   ],
@@ -13926,13 +13917,7 @@
       "plural",
       {
         "one": ["Cette branche a ", ["formatted"], " commit de retard sur ", ["baseBranch"], "."],
-        "other": [
-          "Cette branche a ",
-          ["formatted"],
-          " commits de retard sur ",
-          ["baseBranch"],
-          "."
-        ]
+        "other": ["Cette branche a ", ["formatted"], " commits de retard sur ", ["baseBranch"], "."]
       }
     ]
   ],
