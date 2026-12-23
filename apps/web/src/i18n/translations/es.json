@@ -9699,6 +9699,10 @@
   "32cf7644d9c2ba41": "Predeterminado",
   "ec8f64656b3d83a8": "Activado",
   "5247616dc4bf5c38": "Desactivado",
+  "756935b969f55210": "Hilos en un worktree",
+  "a5c510be6394cee8": "Todos los hilos",
+  "2791d2d98c4b626a": "Antes de resolver o archivar un hilo, pregunta si su rama tiene archivos sin commit, commits sin push o ninguna pull request. Git solo se lee en ese momento.",
+  "7170b6f26946297b": "Ramas sin terminar",
   "d8f19562174b57a4": "Opciones",
   "3fbd7249c987df12": "Esfuerzo",
   "0ed645b93e33d0b7": "Rápido",
@@ -21361,6 +21365,7 @@
   "346ee1f3b271675a": "preguntar antes hilo sección fijados",
   "0c4d2d7a98d21e38": "preguntar antes hilo segundo clic acción en línea",
   "897996e9c77ad677": "preguntar antes hilo historial de chat",
+  "6a233839b6844fa9": "preguntar antes de resolver archivar hilo archivos sin commit push pull request worktree",
   "d5a157cc8a5c372f": "confirmación app de escritorio salir directo mantener doble clic pulsar dos veces",
   "2446344cc0192553": "títulos de hilos generados control de versiones contenido proveedor predeterminado",
   "d503b7b5c884e329": "títulos de hilos generados prompt estilo personalizado nombres renombrar regenerar",
@@ -23893,6 +23898,12 @@
   "e6f77dca46cfe1f0": "Razonamiento profundo · más lento",
   "ffe335231ad72e68": "Profundidad máxima · lento, usa más tokens",
   "ba565f5ffe96c9a2": "Razonamiento más largo · úsalo con moderación",
+  "10936a502e1aa00b": ["Terminando «", ["title"], "»"],
+  "3dedeaf67db25c43": "No se pudo terminar la rama",
+  "c11f30de6787dae8": "Pedir al agente",
+  "04532a40429bb8f3": "El hilo se resuelve solo cuando esto se fusione.",
+  "1b641f2cae80d86a": "Abrir",
+  "3df769934c1f093a": "No se pudo iniciar el agente",
   "08725636242f9917": [
     "La importación del historial solo está disponible en la app de escritorio ",
     ["app"],
@@ -24140,6 +24151,75 @@
   "625765519a93ad27": "No se pudo copiar el nombre de la rama",
   "0b4c0398e7e561e9": "detached",
   "56eb5a258eddc0d7": "Una barra fina abajo con las conexiones, la rama y el worktree del hilo abierto, los agentes que trabajan o te necesitan, el uso restante y la carga del equipo. Haz clic derecho para elegir qué muestra.",
+  "9bfb06fb47f757bb": ["y ", ["count"], " más"],
+  "1aaf17f5ad5336b0": ["El agente sigue trabajando en «", ["title"], "»."],
+  "3857e86b2a126cd1": [
+    [
+      "term",
+      "select",
+      {
+        "cr": ["«", ["title"], "» se resuelve solo cuando se fusione su solicitud de cambios."],
+        "mr": ["«", ["title"], "» se resuelve solo cuando se fusione su merge request."],
+        "other": ["«", ["title"], "» se resuelve solo cuando se fusione su pull request."]
+      }
+    ]
+  ],
+  "b72430816ae66c89": ["Termina primero la rama o resuelve «", ["title"], "» tal como está."],
+  "fd5ce312b075774b": ["Termina primero la rama o archiva «", ["title"], "» tal como está."],
+  "3a7ce761ba212566": "El agente puede hacer commit, ejecutar las comprobaciones y dejar la rama lista para revisión.",
+  "2d310d4a97e4fa0e": [
+    "El agente puede traer ",
+    ["base"],
+    ", resolver conflictos, ejecutar las comprobaciones y dejar la rama lista para revisión."
+  ],
+  "264aa7d2a1f1adbd": "Resolver de todos modos",
+  "6d4d6ae1fb8a890a": "Archivar de todos modos",
+  "0f007490d6d49731": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " rama no está terminada"],
+        "other": [["count"], " ramas no están terminadas"]
+      }
+    ]
+  ],
+  "223b42d96bbfbadd": "Sin rama",
+  "7a097e5c2aabb48f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " archivo sin commit"],
+        "other": [["count"], " archivos sin commit"]
+      }
+    ]
+  ],
+  "98b5c319c064cc29": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " commit sin push"],
+        "other": [["count"], " commits sin push"]
+      }
+    ]
+  ],
+  "899f513a68ddaa31": [
+    [
+      "term",
+      "select",
+      {
+        "cr": "Aún no hay solicitud de cambios",
+        "mr": "Aún no hay merge request",
+        "other": "Aún no hay pull request"
+      }
+    ]
+  ],
+  "f41f5792fc61b48b": "Esta rama no está terminada",
+  "ab0de637b1a3ab64": "Mantén abiertos estos hilos para terminarlos de uno en uno. Los demás de tu selección no se ven afectados.",
+  "d764b779176ac55f": "Mantener abiertos",
+  "b9e78dfa4fe90e9b": "Comprobando el remoto…",
   "32831f16fcfb794f": "Reciente",
   "419adf8861ba506d": "Marca un modelo con una estrella para fijarlo aquí. Los modelos que usas también aparecen aquí.",
   "c7612a4027766d1a": "Favoritos y recientes",

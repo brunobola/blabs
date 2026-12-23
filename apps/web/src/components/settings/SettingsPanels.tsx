@@ -47,6 +47,7 @@ import { APP_VERSION, HOSTED_APP_CHANNEL, HOSTED_APP_CHANNEL_LABEL } from "../..
 import { AboutVersionTitle } from "./AboutVersionTitle";
 import { BlabsAboutSection } from "../../fork/BlabsNotice";
 import { isBlabsDesktop } from "../../fork/blabs";
+import { UnfinishedWorkRow } from "../../fork/UnfinishedWorkRow";
 import { CliCommandSettingsRow } from "./CliCommandSettingsRow";
 import { MobileAppSettingsRow } from "./MobileAppSettingsRow";
 import {
@@ -1093,6 +1094,7 @@ export function GeneralSettingsPanel() {
             />
           }
         />
+        <UnfinishedWorkRow />
         <SettingsRow
           {...setting("terminal-close-confirmation")}
           description={<T>Ask before closing terminals and stopping their running processes.</T>}

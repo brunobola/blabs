@@ -9785,6 +9785,10 @@
   "32cf7644d9c2ba41": "Standard",
   "ec8f64656b3d83a8": "An",
   "5247616dc4bf5c38": "Aus",
+  "756935b969f55210": "Threads in einem Worktree",
+  "a5c510be6394cee8": "Alle Threads",
+  "2791d2d98c4b626a": "Fragt vor dem Erledigen oder Archivieren eines Threads nach, wenn sein Branch nicht committete Dateien, nicht gepushte Commits oder keinen Pull Request hat. Git wird nur in diesem Moment gelesen.",
+  "7170b6f26946297b": "Unfertige Branches",
   "d8f19562174b57a4": "Optionen",
   "3fbd7249c987df12": "Aufwand",
   "0ed645b93e33d0b7": "Schnell",
@@ -21446,6 +21450,7 @@
   "346ee1f3b271675a": "vorher fragen thread angeheftet bereich",
   "0c4d2d7a98d21e38": "vorher fragen thread zweiter klick inline aktion",
   "897996e9c77ad677": "vorher fragen thread chatverlauf",
+  "6a233839b6844fa9": "vor erledigen archivieren thread nachfragen nicht committete dateien commit push pull request worktree",
   "d5a157cc8a5c372f": "bestätigung desktop app beenden direkt halten doppelklick zweimal drücken",
   "2446344cc0192553": "generierte thread-titel versionskontrolle inhalt standard anbieter",
   "d503b7b5c884e329": "generierte thread-titel prompt benutzerdefiniert stil benennung umbenennen neu generieren",
@@ -23956,6 +23961,12 @@
   "e6f77dca46cfe1f0": "Gründliches Nachdenken · langsamer",
   "ffe335231ad72e68": "Maximale Tiefe · langsam, verbraucht die meisten Tokens",
   "ba565f5ffe96c9a2": "Längstes Nachdenken · sparsam einsetzen",
+  "10936a502e1aa00b": ["„", ["title"], "“ wird abgeschlossen"],
+  "3dedeaf67db25c43": "Der Branch konnte nicht abgeschlossen werden",
+  "c11f30de6787dae8": "Agent beauftragen",
+  "04532a40429bb8f3": "Der Thread wird automatisch erledigt, sobald dies gemergt ist.",
+  "1b641f2cae80d86a": "Öffnen",
+  "3df769934c1f093a": "Der Agent konnte nicht starten",
   "08725636242f9917": ["Der Verlaufsimport ist nur in der Desktop-App ", ["app"], " verfügbar."],
   "0cb4eaa72fa98298": "t3sm konnte nicht nach seinem Status gefragt werden.",
   "0b63fc7be2d2536e": "t3sm wurde in einem Terminalfenster geöffnet",
@@ -24201,6 +24212,95 @@
   "625765519a93ad27": "Branch-Name konnte nicht kopiert werden",
   "0b4c0398e7e561e9": "detached",
   "56eb5a258eddc0d7": "Eine schmale Leiste unten mit Verbindungen, Branch und Worktree des offenen Threads, Agenten, die arbeiten oder Sie brauchen, verbleibender Nutzung und Systemlast. Mit Rechtsklick wählen Sie, was sie zeigt.",
+  "9bfb06fb47f757bb": ["und ", ["count"], " weitere"],
+  "1aaf17f5ad5336b0": ["Der Agent arbeitet noch in „", ["title"], "“."],
+  "3857e86b2a126cd1": [
+    [
+      "term",
+      "select",
+      {
+        "cr": [
+          "„",
+          ["title"],
+          "“ wird automatisch erledigt, sobald die Änderungsanfrage gemergt ist."
+        ],
+        "mr": [
+          "„",
+          ["title"],
+          "“ wird automatisch erledigt, sobald der Merge Request gemergt ist."
+        ],
+        "other": [
+          "„",
+          ["title"],
+          "“ wird automatisch erledigt, sobald der Pull Request gemergt ist."
+        ]
+      }
+    ]
+  ],
+  "b72430816ae66c89": [
+    "Schließe zuerst den Branch ab oder erledige „",
+    ["title"],
+    "“ so, wie er ist."
+  ],
+  "fd5ce312b075774b": [
+    "Schließe zuerst den Branch ab oder archiviere „",
+    ["title"],
+    "“ so, wie er ist."
+  ],
+  "3a7ce761ba212566": "Der Agent kann committen, die Prüfungen ausführen und den Branch bereit zum Review hinterlassen.",
+  "2d310d4a97e4fa0e": [
+    "Der Agent kann ",
+    ["base"],
+    " einmergen, Konflikte lösen, die Prüfungen ausführen und den Branch bereit zum Review hinterlassen."
+  ],
+  "264aa7d2a1f1adbd": "Trotzdem erledigen",
+  "6d4d6ae1fb8a890a": "Trotzdem archivieren",
+  "0f007490d6d49731": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Branch ist nicht fertig"],
+        "other": [["count"], " Branches sind nicht fertig"]
+      }
+    ]
+  ],
+  "223b42d96bbfbadd": "Kein Branch",
+  "7a097e5c2aabb48f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Datei nicht committet"],
+        "other": [["count"], " Dateien nicht committet"]
+      }
+    ]
+  ],
+  "98b5c319c064cc29": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Commit nicht gepusht"],
+        "other": [["count"], " Commits nicht gepusht"]
+      }
+    ]
+  ],
+  "899f513a68ddaa31": [
+    [
+      "term",
+      "select",
+      {
+        "cr": "Noch keine Änderungsanfrage",
+        "mr": "Noch kein Merge Request",
+        "other": "Noch kein Pull Request"
+      }
+    ]
+  ],
+  "f41f5792fc61b48b": "Dieser Branch ist nicht fertig",
+  "ab0de637b1a3ab64": "Lass diese Threads geöffnet, um sie einzeln abzuschließen. Die anderen ausgewählten Threads sind nicht betroffen.",
+  "d764b779176ac55f": "Geöffnet lassen",
+  "b9e78dfa4fe90e9b": "Remote wird geprüft…",
   "32831f16fcfb794f": "Zuletzt",
   "419adf8861ba506d": "Markiere ein Modell mit einem Stern, um es hier anzuheften. Modelle, die du nutzt, erscheinen auch hier.",
   "c7612a4027766d1a": "Favoriten und zuletzt verwendet",

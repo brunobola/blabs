@@ -9655,6 +9655,10 @@
   "32cf7644d9c2ba41": "Standard",
   "ec8f64656b3d83a8": "På",
   "5247616dc4bf5c38": "Av",
+  "756935b969f55210": "Trådar i ett worktree",
+  "a5c510be6394cee8": "Alla trådar",
+  "2791d2d98c4b626a": "Frågar innan en tråd markeras som klar eller arkiveras om dess gren har ej committade filer, ej pushade commits eller saknar pull request. Git läses bara just då.",
+  "7170b6f26946297b": "Oavslutade grenar",
   "d8f19562174b57a4": "Alternativ",
   "3fbd7249c987df12": "Ansträngning",
   "0ed645b93e33d0b7": "Snabb",
@@ -21262,6 +21266,7 @@
   "346ee1f3b271675a": "fråga före tråd fästa avsnitt",
   "0c4d2d7a98d21e38": "fråga före tråd andra klick inline-åtgärd",
   "897996e9c77ad677": "fråga före tråd chatthistorik",
+  "6a233839b6844fa9": "fråga innan klar arkivera tråd ej committade filer commit push pull request worktree",
   "d5a157cc8a5c372f": "bekräftelse skrivbordsapp avsluta direkt håll dubbelklicka tryck två gånger",
   "2446344cc0192553": "genererade trådtitlar versionshantering innehåll standardleverantör",
   "d503b7b5c884e329": "genererade trådtitlar prompt anpassad stil namngivning byt namn generera om",
@@ -23722,6 +23727,12 @@
   "e6f77dca46cfe1f0": "Djupt resonemang · långsammare",
   "ffe335231ad72e68": "Maximalt djup · långsamt, använder flest tokens",
   "ba565f5ffe96c9a2": "Längst tänkande · använd sparsamt",
+  "10936a502e1aa00b": ["Slutför ”", ["title"], "”"],
+  "3dedeaf67db25c43": "Det gick inte att slutföra grenen",
+  "c11f30de6787dae8": "Be agenten",
+  "04532a40429bb8f3": "Tråden markeras som klar automatiskt när detta mergas.",
+  "1b641f2cae80d86a": "Öppna",
+  "3df769934c1f093a": "Agenten kunde inte starta",
   "08725636242f9917": ["Historikimport finns bara i skrivbordsappen ", ["app"], "."],
   "0cb4eaa72fa98298": "Kunde inte fråga t3sm om dess status.",
   "0b63fc7be2d2536e": "t3sm öppnades i ett terminalfönster",
@@ -23961,6 +23972,79 @@
   "625765519a93ad27": "Kunde inte kopiera grenens namn",
   "0b4c0398e7e561e9": "detached",
   "56eb5a258eddc0d7": "Ett smalt fält längst ned med anslutningar, den öppna trådens gren och worktree, agenter som arbetar eller behöver dig, återstående användning och datorns belastning. Högerklicka för att välja vad det visar.",
+  "9bfb06fb47f757bb": ["och ", ["count"], " till"],
+  "1aaf17f5ad5336b0": ["Agenten arbetar fortfarande i ”", ["title"], "”."],
+  "3857e86b2a126cd1": [
+    [
+      "term",
+      "select",
+      {
+        "cr": ["”", ["title"], "” markeras som klar automatiskt när dess ändringsbegäran mergas."],
+        "mr": ["”", ["title"], "” markeras som klar automatiskt när dess merge request mergas."],
+        "other": ["”", ["title"], "” markeras som klar automatiskt när dess pull request mergas."]
+      }
+    ]
+  ],
+  "b72430816ae66c89": [
+    "Slutför grenen först, eller markera ”",
+    ["title"],
+    "” som klar som den är."
+  ],
+  "fd5ce312b075774b": ["Slutför grenen först, eller arkivera ”", ["title"], "” som den är."],
+  "3a7ce761ba212566": "Agenten kan committa, köra kontrollerna och göra grenen redo för granskning.",
+  "2d310d4a97e4fa0e": [
+    "Agenten kan ta in ",
+    ["base"],
+    ", lösa konflikter, köra kontrollerna och göra grenen redo för granskning."
+  ],
+  "264aa7d2a1f1adbd": "Markera som klar ändå",
+  "6d4d6ae1fb8a890a": "Arkivera ändå",
+  "0f007490d6d49731": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " gren är inte klar"],
+        "other": [["count"], " grenar är inte klara"]
+      }
+    ]
+  ],
+  "223b42d96bbfbadd": "Ingen gren",
+  "7a097e5c2aabb48f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fil ej committad"],
+        "other": [["count"], " filer ej committade"]
+      }
+    ]
+  ],
+  "98b5c319c064cc29": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " commit ej pushad"],
+        "other": [["count"], " commits ej pushade"]
+      }
+    ]
+  ],
+  "899f513a68ddaa31": [
+    [
+      "term",
+      "select",
+      {
+        "cr": "Ingen ändringsbegäran än",
+        "mr": "Ingen merge request än",
+        "other": "Ingen pull request än"
+      }
+    ]
+  ],
+  "f41f5792fc61b48b": "Den här grenen är inte klar",
+  "ab0de637b1a3ab64": "Håll trådarna öppna och slutför dem en i taget. De andra i ditt urval påverkas inte.",
+  "d764b779176ac55f": "Håll öppna",
+  "b9e78dfa4fe90e9b": "Kontrollerar fjärrförrådet…",
   "32831f16fcfb794f": "Senast",
   "419adf8861ba506d": "Stjärnmärk en modell för att fästa den här. Modeller du använder visas också här.",
   "c7612a4027766d1a": "Favoriter och senaste",

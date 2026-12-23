@@ -9,7 +9,11 @@ import {
   scopeThreadRef,
   scopedThreadKey,
 } from "@t3tools/client-runtime/environment";
-import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import {
+  type AtomCommandResult,
+  settlePromise,
+  squashAtomCommandFailure,
+} from "@t3tools/client-runtime/state/runtime";
 import { canSnooze, threadWokeAt } from "@t3tools/client-runtime/state/thread-settled";
 import { threadRuntimeCanArchive } from "@t3tools/client-runtime/state/models";
 import {
@@ -70,6 +74,7 @@ import { removeThreadDetailsExpanded } from "../threadDetailsExpandedStore";
 import { buildThreadRouteParams, resolveThreadRouteRef } from "../threadRoutes";
 import { formatWorktreePathForDisplay, getOrphanedWorktreePathForThread } from "../worktreeCleanup";
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
+import { confirmUnfinishedWork } from "../fork/unfinishedWork";
 import { useClientSettings } from "./useSettings";
 import * as ThreadUndo from "@t3tools/client-runtime/state/thread-undo";
 import { showThreadUndoNotice } from "./showThreadUndoNotice";
@@ -474,7 +479,10 @@ export function useThreadActions() {
     return result;
   };
 
-  const archiveThread = async (target: ScopedThreadRef, opts: { onArchived?: () => void } = {}) => {
+  const archiveThread = async (
+    target: ScopedThreadRef,
+    opts: { onArchived?: () => void; unfinishedWorkConfirmed?: boolean } = {},
+  ): Promise<AtomCommandResult<unknown, unknown>> => {
     const resolved = resolveThreadTarget(target);
     if (!resolved) return AsyncResult.success(undefined);
     const { thread, threadRef } = resolved;
@@ -488,6 +496,12 @@ export function useThreadActions() {
         ),
       );
     }
+    const unfinishedWork = opts.unfinishedWorkConfirmed
+      ? null
+      : confirmUnfinishedWork("archive", threadRef, () =>
+          archiveThread(threadRef, { ...opts, unfinishedWorkConfirmed: true }),
+        );
+    if (unfinishedWork && !(await unfinishedWork)) return AsyncResult.failure(Cause.interrupt());
 
     const currentRouteThreadRef = getCurrentRouteThreadRef();
     const shouldNavigateToDraft =
@@ -1006,7 +1020,10 @@ export function useThreadActions() {
     return result;
   };
 
-  const settleThread = async (target: ScopedThreadRef) => {
+  const settleThread = async (
+    target: ScopedThreadRef,
+    opts: { unfinishedWorkConfirmed?: boolean } = {},
+  ): Promise<AtomCommandResult<unknown, unknown>> => {
     if (!readEnvironmentServerConfigLoaded(target.environmentId)) {
       return AsyncResult.failure(
         Cause.fail(
@@ -1017,6 +1034,12 @@ export function useThreadActions() {
         ),
       );
     }
+    const unfinishedWork = opts.unfinishedWorkConfirmed
+      ? null
+      : confirmUnfinishedWork("settle", target, () =>
+          settleThread(target, { unfinishedWorkConfirmed: true }),
+        );
+    if (unfinishedWork && !(await unfinishedWork)) return AsyncResult.failure(Cause.interrupt());
     const resolved = resolveThreadTarget(target);
     const nowIso = new Date().toISOString();
     const wokeAt = resolved ? threadWokeAt(resolved.thread, { now: nowIso }) : null;

@@ -1105,6 +1105,15 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("Confirmations"), msg("ask before thread chat history")],
   },
   {
+    id: "unfinished-work",
+    title: msg("Unfinished branches"),
+    to: "/settings/general",
+    searchTerms: [
+      msg("Confirmations"),
+      msg("ask before settle archive thread uncommitted files commit push pull request worktree"),
+    ],
+  },
+  {
     id: "terminal-close-confirmation",
     title: msg("Terminal close confirmation"),
     to: "/settings/general",

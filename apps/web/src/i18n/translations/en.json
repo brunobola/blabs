@@ -9556,6 +9556,10 @@
   "32cf7644d9c2ba41": "Default",
   "ec8f64656b3d83a8": "On",
   "5247616dc4bf5c38": "Off",
+  "756935b969f55210": "Threads in a worktree",
+  "a5c510be6394cee8": "All threads",
+  "2791d2d98c4b626a": "Before a thread is settled or archived, ask if its branch has files not committed, commits not pushed or no pull request. Git is only read at that moment.",
+  "7170b6f26946297b": "Unfinished branches",
   "d8f19562174b57a4": "Options",
   "3fbd7249c987df12": "Effort",
   "0ed645b93e33d0b7": "Fast",
@@ -21112,6 +21116,7 @@
   "346ee1f3b271675a": "ask before thread pinned section",
   "0c4d2d7a98d21e38": "ask before thread second click inline action",
   "897996e9c77ad677": "ask before thread chat history",
+  "6a233839b6844fa9": "ask before settle archive thread uncommitted files commit push pull request worktree",
   "d5a157cc8a5c372f": "confirmation desktop app exit direct hold double click press twice",
   "2446344cc0192553": "generated thread titles source control content default provider",
   "d503b7b5c884e329": "generated thread titles prompt custom style naming rename regenerate",
@@ -23583,6 +23588,12 @@
   "e6f77dca46cfe1f0": "Deep reasoning · slower",
   "ffe335231ad72e68": "Maximum depth · slow, uses the most tokens",
   "ba565f5ffe96c9a2": "Longest thinking · use sparingly",
+  "10936a502e1aa00b": ["Finishing \"", ["title"], "\""],
+  "3dedeaf67db25c43": "The branch could not be finished",
+  "c11f30de6787dae8": "Ask the agent",
+  "04532a40429bb8f3": "The thread settles by itself once this merges.",
+  "1b641f2cae80d86a": "Open",
+  "3df769934c1f093a": "The agent could not start",
   "08725636242f9917": ["History import is only available in the ", ["app"], " desktop app."],
   "0cb4eaa72fa98298": "Could not ask t3sm for its status.",
   "0b63fc7be2d2536e": "t3sm opened in a terminal window",
@@ -23818,6 +23829,81 @@
   "625765519a93ad27": "Could not copy the branch name",
   "0b4c0398e7e561e9": "detached",
   "56eb5a258eddc0d7": "A thin bar at the bottom with connections, the open thread's branch and worktree, agents that are working or need you, usage left and machine load. Right-click it to choose what it shows.",
+  "9bfb06fb47f757bb": ["and ", ["count"], " more"],
+  "1aaf17f5ad5336b0": ["The agent is still working in \"", ["title"], "\"."],
+  "3857e86b2a126cd1": [
+    "\"",
+    ["title"],
+    "\" settles by itself once its ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "change request",
+        "mr": "merge request",
+        "other": "pull request"
+      }
+    ],
+    " merges."
+  ],
+  "b72430816ae66c89": ["Finish the branch first, or settle \"", ["title"], "\" as it is."],
+  "fd5ce312b075774b": ["Finish the branch first, or archive \"", ["title"], "\" as it is."],
+  "3a7ce761ba212566": "The agent can commit, run the checks and leave the branch ready for review.",
+  "2d310d4a97e4fa0e": [
+    "The agent can bring in ",
+    ["base"],
+    ", solve conflicts, run the checks and leave the branch ready for review."
+  ],
+  "264aa7d2a1f1adbd": "Settle anyway",
+  "6d4d6ae1fb8a890a": "Archive anyway",
+  "0f007490d6d49731": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " branch is not finished"],
+        "other": [["count"], " branches are not finished"]
+      }
+    ]
+  ],
+  "223b42d96bbfbadd": "No branch",
+  "7a097e5c2aabb48f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " file not committed"],
+        "other": [["count"], " files not committed"]
+      }
+    ]
+  ],
+  "98b5c319c064cc29": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " commit not pushed"],
+        "other": [["count"], " commits not pushed"]
+      }
+    ]
+  ],
+  "899f513a68ddaa31": [
+    "No ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "change request",
+        "mr": "merge request",
+        "other": "pull request"
+      }
+    ],
+    " yet"
+  ],
+  "f41f5792fc61b48b": "This branch is not finished",
+  "ab0de637b1a3ab64": "Keep these threads open to finish them one at a time. The others in your selection are not affected.",
+  "d764b779176ac55f": "Keep open",
+  "b9e78dfa4fe90e9b": "Checking the remote…",
   "32831f16fcfb794f": "Recent",
   "419adf8861ba506d": "Star a model to pin it here. Models you use show up here too.",
   "c7612a4027766d1a": "Favorites and recent",
