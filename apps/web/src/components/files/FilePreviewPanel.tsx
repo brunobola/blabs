@@ -6,6 +6,7 @@ import {
   CheckIcon,
   Code2Icon,
   EyeIcon,
+  MailIcon,
   QuoteIcon,
   Table2Icon,
 } from "lucide-react";
@@ -152,6 +153,8 @@ import {
   resolveVisibleSelectionPlacement,
 } from "./FileSelectionToolbar";
 import LargeFilePreview from "./LargeFilePreview";
+import { EmlMessagePreview } from "~/fork/EmlMessagePreview";
+import { isEmlPreviewFile } from "~/fork/emlMessage";
 import { countLineBreaks } from "./fullFileText";
 import { FULL_TEXT_MAX_BYTES } from "./largeTextProtocol";
 import { resolveCenteredFileLineScrollTop } from "./fileLineReveal";
@@ -214,6 +217,7 @@ const FILE_EXPLORER_STORAGE_KEY = "t3code.fileExplorerOpen";
 const RENDER_MARKDOWN_STORAGE_KEY = "t3code.renderMarkdown";
 const RENDER_BROWSER_FILE_STORAGE_KEY = "t3code.renderBrowserFile";
 const RENDER_TABLE_STORAGE_KEY = "t3code.renderTable";
+const RENDER_EMAIL_STORAGE_KEY = "blabs.renderEmail";
 type FilePostRender = <LAnnotation>(
   fileContainer: HTMLElement,
   instance: FileInstance<LAnnotation, undefined>,
@@ -1488,7 +1492,7 @@ function RenderedMarkdownSurface({
 }
 
 function renderedToggleLabel(
-  mode: "markdown" | "mermaid" | "html" | "table",
+  mode: "markdown" | "mermaid" | "html" | "table" | "email",
   rendered: boolean,
   resolve: MessageResolver,
 ): string {
@@ -1497,6 +1501,7 @@ function renderedToggleLabel(
   if (mode === "markdown")
     return rendered ? resolve(msg("Show markdown source")) : resolve(msg("Show rendered markdown"));
   if (mode === "table") return rendered ? resolve(msg("Show source")) : resolve(msg("Show table"));
+  if (mode === "email") return rendered ? resolve(msg("Show source")) : resolve(msg("Show email"));
   return rendered ? resolve(msg("Show HTML source")) : resolve(msg("Show rendered page"));
 }
 
@@ -1667,6 +1672,11 @@ function FilePreviewPanelContent({
   const [handledReveal, setHandledReveal] = useState<{ path: string; requestId: number } | null>(
     null,
   );
+  const [renderEmailPreferred, setRenderEmailPreferred] = useLocalStorage(
+    RENDER_EMAIL_STORAGE_KEY,
+    true,
+    Schema.Boolean,
+  );
   const breadcrumbRef = useRef<HTMLDivElement>(null);
   const isMarkdown = previewPath ? isMarkdownPreviewFile(previewPath) : false;
   const isMermaid = previewPath !== null && /\.(mmd|mermaid)$/i.test(previewPath);
@@ -1685,6 +1695,12 @@ function FilePreviewPanelContent({
   const renderMermaid = isMermaid && renderMermaidPreferred && revealHandled;
   const renderBrowserFile = isPdf || (isHtml && renderBrowserFilePreferred && revealHandled);
   const renderTable = tableDelimiter !== null && renderTablePreferred && revealHandled;
+  const isEmail =
+    previewPath !== null &&
+    attachment === undefined &&
+    isEmlPreviewFile(previewPath) &&
+    (file.data?.byteLength ?? 0) <= FULL_TEXT_MAX_BYTES;
+  const renderEmail = isEmail && renderEmailPreferred && revealHandled;
   const renderedMode = isMermaid
     ? ("mermaid" as const)
     : isMarkdown
@@ -1693,7 +1709,9 @@ function FilePreviewPanelContent({
         ? ("table" as const)
         : isHtml
           ? ("html" as const)
-          : null;
+          : isEmail
+            ? ("email" as const)
+            : null;
   // Document and binary file previews render their own actions, including the rendered toggle.
   const rendersDocumentPreview =
     !isMedia && !renderBrowserFile && (isDocument || file.readError?.failure === "binary_file");
@@ -1711,6 +1729,7 @@ function FilePreviewPanelContent({
     !(isMarkdown && renderMarkdown) &&
     !renderMermaid &&
     !(tableDelimiter && renderTable) &&
+    !renderEmail &&
     !renderBrowserFile &&
     !isDocument;
   const mayOpenEditor =
@@ -1804,14 +1823,18 @@ function FilePreviewPanelContent({
       ? renderMarkdown
       : tableDelimiter
         ? renderTable
-        : renderBrowserFile;
+        : isEmail
+          ? renderEmail
+          : renderBrowserFile;
   const setRenderedPreferred = isMermaid
     ? setRenderMermaidPreferred
     : isMarkdown
       ? setRenderMarkdownPreferred
       : tableDelimiter
         ? setRenderTablePreferred
-        : setRenderBrowserFilePreferred;
+        : isEmail
+          ? setRenderEmailPreferred
+          : setRenderBrowserFilePreferred;
   const canOpenInBrowser =
     canOperatePreview &&
     previewPath !== null &&
@@ -2020,6 +2043,8 @@ function FilePreviewPanelContent({
                 <Code2Icon className="size-3.5" />
               ) : renderedMode === "table" ? (
                 <Table2Icon className="size-3.5" />
+              ) : renderedMode === "email" ? (
+                <MailIcon className="size-3.5" />
               ) : (
                 <EyeIcon className="size-3.5" />
               )}
@@ -2284,7 +2309,9 @@ function FilePreviewPanelContent({
               <Spinner size="lg" />
             </div>
           ) : relativePath && file.data ? (
-            renderMermaid ? (
+            renderEmail ? (
+              <EmlMessagePreview key={relativePath} name={relativePath} text={file.data.contents} />
+            ) : renderMermaid ? (
               <Suspense fallback={<FileSurfaceLoading />}>
                 <MermaidFilePreview text={file.data.contents} />
               </Suspense>
