@@ -1330,3 +1330,32 @@ describe("source file highlight quoting", () => {
     );
   });
 });
+
+describe("saved email previews (fork)", () => {
+  it("shows a quoted-printable .eml as the message and toggles back to its source", async () => {
+    using _settings = setup();
+    const contents = [
+      "From: =?utf-8?q?Jo=C3=A3o_Demo?= <joao@example.com>",
+      "Subject: =?utf-8?q?Faturas_de_demonstra=C3=A7=C3=A3o?=",
+      'Content-Type: text/plain; charset="utf-8"',
+      "Content-Transfer-Encoding: quoted-printable",
+      "",
+      "J=C3=A1 n=C3=A3o falta =",
+      "nada.",
+    ].join("\r\n");
+    state.file = {
+      relativePath: "email.eml",
+      contents,
+      byteLength: contents.length,
+      truncated: false,
+    };
+    await using screen = await render(filePreview("email.eml"));
+    const frame = () => screen.container.querySelector<HTMLIFrameElement>("iframe");
+    await expect.poll(() => frame()?.getAttribute("srcdoc")).toContain("Já não falta nada.");
+    expect(frame()?.getAttribute("srcdoc")).toContain("Faturas de demonstração");
+    expect(frame()?.getAttribute("srcdoc")).toContain("João Demo &lt;joao@example.com&gt;");
+    await userEvent.click(screen.getByRole("button", { name: "Show source" }));
+    await expect.element(screen.getByRole("button", { name: "Show email" })).toBeVisible();
+    expect(frame()).toBeNull();
+  });
+});
